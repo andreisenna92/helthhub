@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/instrument-sans";
+
+/* Tokens da marca — troque aqui (e em src/config/brand.ts) para mudar a identidade */
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-surface: #F4F7F5;
+  --color-card: #FFFFFF;
+  --color-line: #E2E8E4;
+  --color-ink: #14231C;
+  --color-ink-soft: #55655D;
+  --color-ink-faint: #8A9790;
+
+  --color-sage-50: #E8F5EE;
+  --color-sage-100: #CFEBDC;
+  --color-sage-500: #2E9B70;
+  --color-sage-600: #23805B;
+  --color-sage-800: #154A35;
+
+  --color-iris-50: #EFEDFE;
+  --color-iris-100: #DEDAFC;
+  --color-iris-500: #6A5CF0;
+  --color-iris-600: #5546D6;
+
+  --color-amber-500: #D99A2B;
+  --color-amber-50: #FBF1DE;
+  --color-coral-500: #D2564C;
+  --color-coral-50: #FBE9E7;
+
+  --radius-xl: 14px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+}
+
+html { background: var(--color-surface); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+.tabular { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-iris-500); outline-offset: 2px; border-radius: 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ring-draw { transition: stroke-dashoffset 900ms cubic-bezier(.2,.7,.2,1); }
+}
