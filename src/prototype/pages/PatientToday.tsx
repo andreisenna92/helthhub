@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CalendarClock, Check, Droplet, MessageCircle, Minus, Target } from 'lucide-react'
-import { Panel, Ring } from '../components/ui'
+import { Panel, Ring } from '../../ui'
 import { foods, initialPlan, weightSeries } from '../data/demo'
 
 const foodName = (id: string) => foods.find((f) => f.id === id)?.name ?? id

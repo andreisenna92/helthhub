@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import { Check, Droplet, Utensils, CalendarClock } from 'lucide-react'
-import { Ring, brl } from '../components/ui'
+import { Ring } from '../../ui'
+import { brl } from '../../lib/format'
 import { plans } from '../data/demo'
-import { brand } from '../config/brand'
+import { brand } from '../../config/brand'
 
 const steps = [
   { t: 'Conte sobre você', d: 'Objetivos, rotina, alimentação, restrições e exames, num formulário que salva a cada etapa.' },
@@ -50,7 +51,7 @@ export default function Landing() {
             Nosso time de nutricionistas desenvolve, junto com você, um plano alimentar personalizado, possível e focado nas suas necessidades, objetivos e expectativas. Tudo sem sair de casa.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/app" className="rounded-full bg-ink px-6 py-3 font-medium text-white hover:bg-sage-800">Começar minha avaliação</Link>
+            <Link to="/prototipo/app" className="rounded-full bg-ink px-6 py-3 font-medium text-white hover:bg-sage-800">Começar minha avaliação</Link>
             <a href="#profissionais" className="rounded-full border border-line bg-card px-6 py-3 font-medium hover:border-ink">Sou profissional de saúde</a>
           </div>
           <p className="mt-4 text-sm text-ink-faint">Para pacientes, o app é gratuito.</p>
@@ -92,7 +93,7 @@ export default function Landing() {
               <ul className="mt-5 flex-1 space-y-2 text-sm">
                 {p.features.map((f) => <li key={f} className="flex gap-2"><Check size={16} className={`mt-0.5 shrink-0 ${p.code === 'professional' ? 'text-sage-100' : 'text-sage-500'}`} />{f}</li>)}
               </ul>
-              <Link to="/workspace/assinatura" className={`mt-6 rounded-full px-4 py-2.5 text-center text-sm font-medium ${p.code === 'professional' ? 'bg-white text-ink' : 'border border-line hover:border-ink'}`}>
+              <Link to="/prototipo/workspace/assinatura" className={`mt-6 rounded-full px-4 py-2.5 text-center text-sm font-medium ${p.code === 'professional' ? 'bg-white text-ink' : 'border border-line hover:border-ink'}`}>
                 {p.price ? 'Testar 14 dias grátis' : 'Falar com vendas'}
               </Link>
             </article>

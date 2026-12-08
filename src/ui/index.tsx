@@ -54,4 +54,3 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
   )
 }
 
-export const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })

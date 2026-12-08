@@ -1,25 +1,15 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import type { LucideIcon } from 'lucide-react'
 import { brand } from '../config/brand'
+import { Logo } from '../ui/Logo'
 
 const surfaces = [
-  { to: '/', label: 'Site', match: (p: string) => p === '/' },
-  { to: '/app', label: 'Paciente', match: (p: string) => p.startsWith('/app') },
-  { to: '/pro', label: 'Profissional', match: (p: string) => p.startsWith('/pro') },
-  { to: '/workspace', label: 'Gestão', match: (p: string) => p.startsWith('/workspace') },
-  { to: '/comercial', label: 'Comercial', match: (p: string) => p.startsWith('/comercial') },
+  { to: '/prototipo', label: 'Site', match: (p: string) => p === '/prototipo' },
+  { to: '/prototipo/app', label: 'Paciente', match: (p: string) => p.startsWith('/prototipo/app') },
+  { to: '/prototipo/pro', label: 'Profissional', match: (p: string) => p.startsWith('/prototipo/pro') },
+  { to: '/prototipo/workspace', label: 'Gestão', match: (p: string) => p.startsWith('/prototipo/workspace') },
+  { to: '/prototipo/comercial', label: 'Comercial', match: (p: string) => p.startsWith('/prototipo/comercial') },
 ]
-
-export function Logo() {
-  return (
-    <span className="flex items-center gap-2">
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden><rect width="32" height="32" rx="9" fill="#14231C" />
-        <circle cx="16" cy="16" r="9" fill="none" stroke="#2E9B70" strokeWidth="3.2" strokeDasharray="40 57" strokeLinecap="round" transform="rotate(-90 16 16)" />
-        <circle cx="16" cy="16" r="4" fill="#6A5CF0" /></svg>
-      <span className="whitespace-nowrap font-display text-lg font-semibold tracking-tight max-sm:sr-only">{brand.name}</span>
-    </span>
-  )
-}
 
 export function Shell() {
   const { pathname } = useLocation()
@@ -27,7 +17,7 @@ export function Shell() {
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-          <NavLink to="/" aria-label={`${brand.name}, início`}><Logo /></NavLink>
+          <NavLink to="/prototipo" aria-label={`${brand.name}, início`}><Logo /></NavLink>
           <nav aria-label="Interfaces do protótipo" className="ml-auto flex gap-1 overflow-x-auto rounded-full bg-card border border-line p-1">
             {surfaces.map((s) => (
               <NavLink key={s.to} to={s.to}
@@ -38,7 +28,7 @@ export function Shell() {
           </nav>
         </div>
         <p className="bg-iris-50 px-4 py-1.5 text-center text-xs text-iris-600">
-          Protótipo visual: todas as pessoas, valores e números são de demonstração. Nada está ligado ao banco de dados ainda.
+          Protótipo visual: todas as pessoas, valores e números são de demonstração, e alguns botões ainda não têm ação. Nada aqui está ligado ao banco de dados. <NavLink to="/" className="underline">Voltar ao site</NavLink>
         </p>
       </header>
       <Outlet />

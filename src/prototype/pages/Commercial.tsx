@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { BarChart3, Layers, ShieldOff } from 'lucide-react'
-import { SideLayout } from '../components/Shell'
-import { PageTitle, Panel, Pill, brl } from '../components/ui'
+import { SideLayout } from '../Shell'
+import { PageTitle, Panel, Pill } from '../../ui'
+import { brl } from '../../lib/format'
 import { mrrSeries, plans, revenueByPlan } from '../data/demo'
 
 const items = [
-  { to: '/comercial', label: 'Receita', icon: BarChart3, end: true },
-  { to: '/comercial/planos', label: 'Planos e limites', icon: Layers },
+  { to: '/prototipo/comercial', label: 'Receita', icon: BarChart3, end: true },
+  { to: '/prototipo/comercial/planos', label: 'Planos e limites', icon: Layers },
 ]
 
 const ctx = (

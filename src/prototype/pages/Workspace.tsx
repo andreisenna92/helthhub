@@ -1,13 +1,14 @@
 import { Outlet } from 'react-router-dom'
 import { Building2, CreditCard, LayoutDashboard, Receipt, Users } from 'lucide-react'
-import { SideLayout } from '../components/Shell'
-import { Meter, PageTitle, Panel, Pill, brl } from '../components/ui'
+import { SideLayout } from '../Shell'
+import { Meter, PageTitle, Panel, Pill } from '../../ui'
+import { brl } from '../../lib/format'
 import { plans } from '../data/demo'
 
 const items = [
-  { to: '/workspace', label: 'Visão geral', icon: LayoutDashboard, end: true },
-  { to: '/workspace/equipe', label: 'Equipe', icon: Users },
-  { to: '/workspace/assinatura', label: 'Assinatura e faturas', icon: CreditCard },
+  { to: '/prototipo/workspace', label: 'Visão geral', icon: LayoutDashboard, end: true },
+  { to: '/prototipo/workspace/equipe', label: 'Equipe', icon: Users },
+  { to: '/prototipo/workspace/assinatura', label: 'Assinatura e faturas', icon: CreditCard },
 ]
 
 const ctx = (

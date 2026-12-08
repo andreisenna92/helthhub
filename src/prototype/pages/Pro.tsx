@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { Link, Outlet, useParams } from 'react-router-dom'
 import { Line, LineChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { AlertTriangle, CalendarDays, ChevronRight, LayoutDashboard, NotebookPen, Users, Video } from 'lucide-react'
-import { SideLayout } from '../components/Shell'
-import { PageTitle, Panel, Pill } from '../components/ui'
+import { SideLayout } from '../Shell'
+import { PageTitle, Panel, Pill } from '../../ui'
 import { patients, todayAppointments, weightSeries } from '../data/demo'
 
 const items = [
-  { to: '/pro', label: 'Painel', icon: LayoutDashboard, end: true },
-  { to: '/pro/pacientes', label: 'Pacientes', icon: Users },
-  { to: '/pro/planos', label: 'Criador de planos', icon: NotebookPen },
+  { to: '/prototipo/pro', label: 'Painel', icon: LayoutDashboard, end: true },
+  { to: '/prototipo/pro/pacientes', label: 'Pacientes', icon: Users },
+  { to: '/prototipo/pro/planos', label: 'Criador de planos', icon: NotebookPen },
 ]
 
 function WorkspaceSwitcher() {
@@ -71,7 +71,7 @@ export function ProDashboard() {
           <ul className="mt-3 divide-y divide-line">
             {attention.map((p) => (
               <li key={p.id}>
-                <Link to={`/pro/pacientes/${p.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-surface">
+                <Link to={`/prototipo/pro/pacientes/${p.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-surface">
                   <div className="flex-1"><p className="font-medium">{p.name}</p><p className="text-sm text-ink-soft">{p.flag}</p></div>
                   <ChevronRight size={18} className="text-ink-faint" />
                 </Link>
@@ -96,7 +96,7 @@ export function ProPatients() {
         <ul className="divide-y divide-line">
           {patients.map((p) => (
             <li key={p.id}>
-              <Link to={`/pro/pacientes/${p.id}`} className="grid gap-1 px-5 py-4 hover:bg-surface md:grid-cols-[2fr_1.4fr_1fr_1.4fr] md:items-center md:gap-4">
+              <Link to={`/prototipo/pro/pacientes/${p.id}`} className="grid gap-1 px-5 py-4 hover:bg-surface md:grid-cols-[2fr_1.4fr_1fr_1.4fr] md:items-center md:gap-4">
                 <span><span className="font-medium">{p.name}</span> <span className="text-sm text-ink-faint">{p.age} anos</span></span>
                 <span className="text-sm text-ink-soft">{p.goal}</span>
                 <span className="flex items-center gap-2">
@@ -122,7 +122,7 @@ export function ProPatientRecord() {
   return (
     <>
       <PageTitle title={p.name} sub={`${p.age} anos · ${p.goal} · vínculo ativo desde setembro`}
-        action={<Link to="/pro/planos" className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white">Editar plano alimentar</Link>} />
+        action={<Link to="/prototipo/pro/planos" className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white">Editar plano alimentar</Link>} />
       <div className="mb-5 flex flex-wrap gap-2 text-sm">
         <Pill tone="sage">Equipe de cuidado: Dra. Helena (responsável)</Pill>
         <Pill tone="iris">Compartilha diário e peso com este Workspace</Pill>

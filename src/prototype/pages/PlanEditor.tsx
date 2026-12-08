@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Copy, Eye, Minus, Plus, Repeat2, Save, Search, Send, Trash2 } from 'lucide-react'
-import { Panel, Pill } from '../components/ui'
+import { Panel, Pill } from '../../ui'
 import { foods, initialPlan, type Meal } from '../data/demo'
 
 const byId = Object.fromEntries(foods.map((f) => [f.id, f]))
