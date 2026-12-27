@@ -1,49 +1,29 @@
-# Health Hub
+# Clinova
 
-Plataforma SaaS de saúde multi-tenant (profissionais independentes, clínicas, redes e pacientes), começando pela **Consultoria Alimentar**. A arquitetura e o plano por fases estão no documento de planejamento do projeto.
+Plataforma educacional de simulação clínica em nutrição. Professores criam pacientes **fictícios**, estudantes recebem um paciente ao entrar na turma, montam planos alimentares com a tabela TACO e conduzem 12 meses de acompanhamento simulado por regras.
 
-## Estado atual
+Produção: https://clinova-neon.vercel.app
 
-Fase 0 (fundação) concluída. Detalhes em [`docs/fases/fase-0.md`](docs/fases/fase-0.md).
+## Arquitetura
+- **App**: React 19, TypeScript, Vite, Tailwind CSS 4, React Router, Recharts. PWA (manifesto + service worker da casca).
+- **Banco**: Supabase (Postgres) com RLS ativado e forçado em todas as tabelas; regras de negócio em funções `security definer` que verificam o papel de quem chama.
+- **Motor de simulação**: TypeScript puro em `supabase/functions/_shared/engine`, determinístico (semente por simulação + mês), sem IA. Roda na Edge Function `advance-month`, que usa a chave de serviço **só no servidor**. O mesmo código de nutrição é usado no navegador para os cálculos em tempo real do construtor de dietas.
+- **Alimentos**: TACO 4ª ed. (NEPA/UNICAMP, 2011), 597 itens.
 
-| Endereço | O que é |
-| --- | --- |
-| `/` | Site real (institucional). O cadastro abre na fase 1 |
-| `/prototipo` | Protótipo visual com **dados de demonstração**. Cada tela sai daqui quando a versão real ficar pronta |
-
-## Stack
-
-React 19 + TypeScript + Vite + Tailwind CSS 4, React Router, Recharts, Lucide; Supabase (Postgres, Auth, Storage, Edge Functions) como backend. Identidade visual em `src/index.css` e `src/config/brand.ts`.
-
-## Estrutura
-
-```
-src/
-  App.tsx               rotas (o protótipo carrega em pacote separado)
-  surfaces/public/      site real
-  prototype/            protótipo visual (dados de demonstração)
-  ui/                   componentes compartilhados
-  lib/                  cliente Supabase, variáveis públicas, formatação
-supabase/
-  migrations/           SQL versionado
-  tests/                testes pgTAP (RLS e regras do banco)
-tests/e2e/              testes de interface (Playwright, computador e celular)
-.github/workflows/      CI
-```
+## Pastas
+- `src/surfaces/public` — site, login/cadastro, design system (`/design`)
+- `src/surfaces/teacher` — painel, turma, galeria e construtor de pacientes (7 etapas), acompanhamento e avaliação
+- `src/surfaces/student` — início, paciente, dieta, consulta, evolução, desempenho
+- `src/surfaces/shared` — gráficos, linha do tempo, relatório final (PDF pela impressão)
+- `supabase/migrations` — esquema, funções, catálogos e políticas
+- `supabase/tests` — testes pgTAP de permissões e regras
 
 ## Comandos
-
-```bash
-npm install
-cp .env.example .env.local   # URL e chave PUBLICÁVEL do Supabase (nunca a secreta)
-npm run dev
-npm run check                # lint + tipos + testes unitários + build
-npm run test:e2e             # testes de interface
-DATABASE_URL=postgres://... npm run test:db   # migrations + pgTAP num Postgres de teste
+```
+npm run dev        # desenvolvimento
+npm run check      # lint + tipos + testes unitários + build
+npm run test:e2e   # Playwright (desktop e celular)
+npm run test:db    # pgTAP num Postgres local (DATABASE_URL)
 ```
 
-## Regras do projeto
-
-- Toda tabela nova nasce com RLS ativado e forçado; o teste `000_foundation` falha se alguma não tiver.
-- Chaves secretas (Supabase service role, pagamento, IA) só existem nos segredos das Edge Functions.
-- Nada de dados fictícios fora de `/prototipo`, nem botões sem ação.
+A URL do Supabase e a chave **publicável** ficam no código como padrão (são públicas; quem protege os dados é o RLS). Chaves secretas nunca vão para o navegador.

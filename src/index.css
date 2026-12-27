@@ -1,45 +1,64 @@
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque";
-@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/figtree";
 
-/* Tokens da marca — troque aqui (e em src/config/brand.ts) para mudar a identidade */
+/* Design system Clinova — tokens únicos; componentes em src/ui. Documentado em /design. */
 @theme {
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-surface: #F4F7F5;
+  --color-surface: #FAFAFC;
   --color-card: #FFFFFF;
-  --color-line: #E2E8E4;
-  --color-ink: #14231C;
-  --color-ink-soft: #55655D;
-  --color-ink-faint: #8A9790;
+  --color-line: #E7E5EE;
+  --color-line-strong: #D6D3E2;
+  --color-ink: #1B1A23;
+  --color-ink-soft: #5A5868;
+  --color-ink-faint: #8C8A99;
 
-  --color-sage-50: #E8F5EE;
-  --color-sage-100: #CFEBDC;
-  --color-sage-500: #2E9B70;
-  --color-sage-600: #23805B;
-  --color-sage-800: #154A35;
+  /* roxo profundo (marca) e lavanda */
+  --color-plum-950: #1E1240;
+  --color-plum-800: #3A2490;
+  --color-plum-700: #4B32B4;
+  --color-plum-600: #6248D8;
+  --color-plum-200: #D9D2F6;
+  --color-lav-100: #EEEAFB;
+  --color-lav-50: #F7F5FE;
 
-  --color-iris-50: #EFEDFE;
-  --color-iris-100: #DEDAFC;
-  --color-iris-500: #6A5CF0;
-  --color-iris-600: #5546D6;
+  /* cores de sinal clínico — sempre acompanhadas de texto ou ícone */
+  --color-sky-600: #3B7DD8;
+  --color-sky-50: #EAF2FC;
+  --color-leaf-600: #1F9D6B;
+  --color-leaf-50: #E6F5EE;
+  --color-amber-600: #C98A12;
+  --color-amber-50: #FBF3E0;
+  --color-rose-600: #C8433A;
+  --color-rose-50: #FBEAE8;
 
-  --color-amber-500: #D99A2B;
-  --color-amber-50: #FBF1DE;
-  --color-coral-500: #D2564C;
-  --color-coral-50: #FBE9E7;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
 
-  --radius-xl: 14px;
-  --radius-2xl: 20px;
-  --radius-3xl: 28px;
+  --shadow-lift: 0 1px 2px rgb(30 18 64 / .06), 0 8px 24px -12px rgb(30 18 64 / .18);
 }
 
 html { background: var(--color-surface); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .tabular { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 2px solid var(--color-iris-500); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--color-plum-600); outline-offset: 2px; }
+::selection { background: var(--color-plum-200); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ring-draw { transition: stroke-dashoffset 900ms cubic-bezier(.2,.7,.2,1); }
+  .rise { animation: rise 420ms cubic-bezier(.2,.7,.2,1) both; }
+  .pop { animation: pop 260ms cubic-bezier(.2,.9,.3,1.3) both; }
+  .grow-bar { transition: width 500ms cubic-bezier(.2,.7,.2,1); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
+
+@media print {
+  .no-print { display: none !important; }
+  body, html { background: #fff; }
+  .print-page { box-shadow: none !important; border: 0 !important; }
+  @page { margin: 14mm; }
 }

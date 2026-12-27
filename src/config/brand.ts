@@ -1,6 +1,5 @@
-// Nome e textos da marca em um único lugar: trocar "Health Hub" pelo nome definitivo é editar este arquivo.
 export const brand = {
-  name: 'Health Hub',
-  tagline: 'Cuidado contínuo entre consultas',
-  module: 'Consultoria Alimentar',
-}
+  name: 'Clinova',
+  tagline: 'Simulação clínica em nutrição',
+  disclaimer: 'Ambiente educacional. Todos os pacientes são fictícios e os resultados são simulados por regras definidas pelo professor; não representam pessoas reais nem orientação clínica.',
+} as const

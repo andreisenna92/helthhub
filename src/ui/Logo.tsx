@@ -1,12 +1,21 @@
-import { brand } from '../config/brand'
-
-export function Logo() {
+/** Marca Clinova: folha cuja nervura é uma linha de evolução com marcos (consultas). */
+export function LogoMark({ size = 32, className = '' }: { size?: number; className?: string }) {
   return (
-    <span className="flex items-center gap-2">
-      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden><rect width="32" height="32" rx="9" fill="#14231C" />
-        <circle cx="16" cy="16" r="9" fill="none" stroke="#2E9B70" strokeWidth="3.2" strokeDasharray="40 57" strokeLinecap="round" transform="rotate(-90 16 16)" />
-        <circle cx="16" cy="16" r="4" fill="#6A5CF0" /></svg>
-      <span className="whitespace-nowrap font-display text-lg font-semibold tracking-tight max-sm:sr-only">{brand.name}</span>
+    <svg width={size} height={size} viewBox="0 0 48 48" className={className} aria-hidden="true">
+      <path d="M8 40C8 20 20 8 42 6c0 22-12 34-34 34Z" fill="#4B32B4" />
+      <path d="M8 40c3-3 5-4 9-8s5-3 9-8 6-6 9-10" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="17" cy="32" r="2.6" fill="#fff" />
+      <circle cx="26" cy="24" r="2.6" fill="#fff" />
+      <circle cx="35" cy="14" r="2.8" fill="#9EE0C3" />
+    </svg>
+  )
+}
+
+export function Logo({ className = '', inverted = false }: { className?: string; inverted?: boolean }) {
+  return (
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <LogoMark size={30} />
+      <span className={`font-display text-[1.28rem] font-semibold tracking-[-0.03em] ${inverted ? 'text-white' : 'text-plum-950'}`}>clinova</span>
     </span>
   )
 }
