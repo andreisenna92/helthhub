@@ -30,6 +30,7 @@ function friendly(m: string) {
   if (/User already registered/i.test(m)) return 'Já existe uma conta com esse e-mail. Entre com sua senha.'
   if (/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.'
   if (/row-level security/i.test(m)) return 'Você não tem permissão para essa ação.'
+  if (/email rate limit/i.test(m)) return 'O limite de e-mails de confirmação do servidor foi atingido. Tente de novo mais tarde ou avise o responsável pela plataforma.'
   if (/rate limit/i.test(m)) return 'Muitas tentativas seguidas. Aguarde alguns minutos.'
   if (/Failed to fetch/i.test(m)) return 'Sem conexão com o servidor. Verifique sua internet.'
   return m
