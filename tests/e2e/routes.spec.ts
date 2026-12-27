@@ -71,3 +71,12 @@ test('guia da Eva mostra os 10 estados e a biblioteca oficial carrega', async ({
   const broken = await page.locator('img[src^="/eva/"]').evaluateAll((imgs) => imgs.filter((i) => !(i as HTMLImageElement).naturalWidth).length)
   expect(broken).toBe(0)
 })
+
+test('link de e-mail já usado leva ao login com explicação e opção de nova senha', async ({ page }) => {
+  await page.goto('/app#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired')
+  await expect(page).toHaveURL(/\/entrar/)
+  await expect(page.getByText('Este link de e-mail já foi usado ou expirou')).toBeVisible()
+  await page.getByRole('button', { name: 'Esqueci minha senha' }).click()
+  await expect(page.getByRole('button', { name: 'Enviar link de nova senha' })).toBeVisible()
+  await expect(page.getByLabel('Senha')).toHaveCount(0)
+})

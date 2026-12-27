@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { useNavigate } from 'react-router-dom'
 import { sb } from './supabase'
 import type { InstitutionMembership, Membership, Profile, Role } from './types'
 
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [classes, setClasses] = useState<Membership[]>([])
   const [institutions, setInstitutions] = useState<InstitutionMembership[]>([])
   const [pendingError, setPendingError] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   const load = useCallback(async (s: Session | null) => {
     if (!s) { setProfile(null); setClasses([]); setInstitutions([]); setLoading(false); return }
@@ -71,10 +73,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     sb().auth.getSession().then(({ data }) => { setSession(data.session); load(data.session) })
     const { data: sub } = sb().auth.onAuthStateChange((event, s) => {
       setSession(s)
+      if (event === 'PASSWORD_RECOVERY') navigate('/redefinir-senha')
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') { setLoading(true); load(s) }
     })
     return () => sub.subscription.unsubscribe()
-  }, [load])
+  }, [load]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const isTeacher = institutions.length > 0 || classes.some((c) => c.role === 'teacher')
   const role: Role | null = !session ? null : isTeacher ? 'teacher' : 'student'

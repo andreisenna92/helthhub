@@ -15,6 +15,9 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const [linkIssue] = useState(() => { try { const v = sessionStorage.getItem('clinova-auth-link'); sessionStorage.removeItem('clinova-auth-link'); return v } catch { return null } })
+  const [forgot, setForgot] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }))
 
   useEffect(() => { if (session) nav(params.get('voltar') || '/app', { replace: true }) }, [session, nav, params])
@@ -24,6 +27,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
     setError(null)
     setBusy(true)
     try {
+      if (mode === 'login' && forgot) {
+        const { error } = await sb().auth.resetPasswordForEmail(f.email.trim(), { redirectTo: `${location.origin}/redefinir-senha` })
+        if (error) throw error
+        setResetSent(true)
+        return
+      }
       if (mode === 'login') {
         const { error } = await sb().auth.signInWithPassword({ email: f.email.trim(), password: f.password })
         if (error) throw error
@@ -50,7 +59,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
         <div className="rise rounded-xl border border-line bg-white p-8 text-center">
           <div className="mx-auto grid size-12 place-items-center rounded-full bg-leaf-50 text-leaf-600"><MailCheck className="size-6" /></div>
           <h1 className="mt-4 font-display text-xl font-semibold">Confirme seu e-mail</h1>
-          <p className="mt-2 text-ink-soft">Enviamos um link para <strong className="text-ink">{f.email}</strong>. Depois de confirmar, entre com sua senha: {role === 'teacher' ? 'sua instituição e sua turma serão criadas no primeiro acesso.' : 'você entra na turma e recebe seu paciente no primeiro acesso.'}</p>
+          <p className="mt-2 text-ink-soft">Enviamos um link para <strong className="text-ink">{f.email}</strong>. Clique nele uma única vez. Se a página aberta pelo link não carregar, sua conta provavelmente já foi confirmada: volte aqui e entre com sua senha. No primeiro acesso, {role === 'teacher' ? ' sua instituição e sua turma são criadas.' : ' você entra na turma e recebe seu paciente.'}</p>
           <Link to="/entrar" className="mt-6 inline-block font-semibold text-plum-700">Ir para o login</Link>
         </div>
       </section>
@@ -85,9 +94,16 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
             </div>
           </fieldset>
         )}
+        {mode === 'login' && linkIssue && (
+          <Notice tone="amber" title={/expired|otp/i.test(linkIssue) ? 'Este link de e-mail já foi usado ou expirou' : 'O link de e-mail não pôde ser validado'}>
+            Se você já clicou nele antes, a conta provavelmente já está confirmada: entre com seu e-mail e senha. Se não lembrar a senha, use “Esqueci minha senha”.
+          </Notice>
+        )}
+        {resetSent && <Notice tone="leaf" title="Verifique seu e-mail">Se existir uma conta com esse e-mail, enviamos um link para criar uma nova senha.</Notice>}
         {mode === 'signup' && <TextField label="Nome completo" required autoComplete="name" value={f.name} onChange={set('name')} />}
         <TextField label="E-mail" type="email" required autoComplete="email" value={f.email} onChange={set('email')} />
-        <TextField label="Senha" type="password" required minLength={mode === 'signup' ? 8 : undefined} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} hint={mode === 'signup' ? 'Mínimo de 8 caracteres.' : undefined} />
+        {!(mode === 'login' && forgot) && <TextField label="Senha" type="password" required minLength={mode === 'signup' ? 8 : undefined} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={f.password} onChange={set('password')} hint={mode === 'signup' ? 'Mínimo de 8 caracteres.' : undefined} />}
+        {mode === 'login' && <button type="button" className="-mt-2 self-start text-[0.84rem] font-semibold text-plum-700" onClick={() => { setForgot(!forgot); setResetSent(false); setError(null) }}>{forgot ? 'Voltar para o login' : 'Esqueci minha senha'}</button>}
         {mode === 'signup' && role === 'teacher' && (
           <>
             <TextField label="Instituição" required placeholder="Ex.: Faculdade de Nutrição" value={f.institution} onChange={set('institution')} />
@@ -101,7 +117,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
           <TextField label="Código da turma" required placeholder="Ex.: K7QM2P" maxLength={6} className="[&_input]:uppercase [&_input]:tracking-[0.2em]" value={f.code} onChange={set('code')} hint="Ao entrar, você recebe automaticamente um paciente fictício." />
         )}
         {error && <Notice tone="rose">{error}</Notice>}
-        <Button type="submit" size="lg" loading={busy} className="mt-1">{mode === 'login' ? 'Entrar' : 'Criar conta'}</Button>
+        <Button type="submit" size="lg" loading={busy} className="mt-1">{mode === 'login' ? (forgot ? 'Enviar link de nova senha' : 'Entrar') : 'Criar conta'}</Button>
       </form>
     </section>
   )

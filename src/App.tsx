@@ -8,6 +8,7 @@ import NotFound from './surfaces/public/NotFound'
 
 const AuthPage = lazy(() => import('./surfaces/public/AuthPage'))
 const DesignSystem = lazy(() => import('./surfaces/public/DesignSystem'))
+const ResetPassword = lazy(() => import('./surfaces/public/ResetPassword'))
 const EvaGuide = lazy(() => import('./surfaces/public/EvaGuide'))
 const AppShell = lazy(() => import('./surfaces/app/AppShell'))
 const AppHome = lazy(() => import('./surfaces/app/AppHome'))
@@ -63,6 +64,7 @@ export default function App() {
                 <Route index element={<Home />} />
                 <Route path="entrar" element={<AuthPage mode="login" />} />
                 <Route path="cadastro" element={<AuthPage mode="signup" />} />
+                <Route path="redefinir-senha" element={<ResetPassword />} />
                 <Route path="design" element={<DesignSystem />} />
                 <Route path="design/eva" element={<EvaGuide />} />
                 <Route path="*" element={<NotFound />} />
