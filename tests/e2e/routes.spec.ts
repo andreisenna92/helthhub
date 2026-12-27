@@ -59,3 +59,15 @@ test('PWA: manifesto e ícones publicados', async ({ request }) => {
   expect((await m.json()).short_name).toBe('Clinova')
   expect((await request.get('/icon-512.png')).ok()).toBeTruthy()
 })
+
+test('guia da Eva mostra os 10 estados e a biblioteca oficial carrega', async ({ page }) => {
+  await page.goto('/design/eva')
+  await expect(page.getByRole('heading', { name: 'Eva · guia de identidade' })).toBeVisible()
+  for (const s of ['idle', 'greeting', 'thinking', 'explaining', 'happy', 'celebrating', 'warning', 'curious', 'sad', 'success']) {
+    await expect(page.getByRole('button', { name: new RegExp(`\\b${s}\\b`) })).toBeVisible()
+  }
+  await page.getByRole('button', { name: /\bwarning\b/ }).click()
+  await expect(page.locator('[data-eva-state="warning"]').first()).toBeVisible()
+  const broken = await page.locator('img[src^="/eva/"]').evaluateAll((imgs) => imgs.filter((i) => !(i as HTMLImageElement).naturalWidth).length)
+  expect(broken).toBe(0)
+})

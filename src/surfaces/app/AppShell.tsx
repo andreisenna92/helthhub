@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Bell, Building2, ClipboardCheck, FileText, Home, LineChart, LogOut, Salad, Trophy, User, UserRound, Users } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
-import { StudentProvider } from '../../lib/student'
+import { StudentProvider, useStudent } from '../../lib/student'
+import { EvaProvider } from '../../eva/useEva'
+import { EvaWidget } from '../../eva/EvaWidget'
+import { studentTip } from '../../eva/tips'
 import { sb } from '../../lib/supabase'
 import { Logo } from '../../ui/Logo'
 import { Notice, cx } from '../../ui'
@@ -23,6 +26,7 @@ function useUnread() {
 export default function AppShell() {
   const { role, isAdmin, profile, signOut, pendingError } = useAuth()
   const unread = useUnread()
+  const loc = useLocation()
   const teacher = role === 'teacher'
 
   const side: Item[] = teacher
@@ -93,6 +97,7 @@ export default function AppShell() {
         </main>
       </div>
 
+      {teacher ? <EvaWidget tip={loc.pathname === '/app' ? { state: 'greeting', text: 'Posso resumir suas turmas e mostrar quem precisa de atenção.' } : loc.pathname.startsWith('/app/pacientes/') ? { state: 'explaining', text: 'Use dados fictícios e evite associar condições a estereótipos de aparência.' } : null} /> : <StudentEva />}
       <nav aria-label="Navegação inferior" className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style={{ gridTemplateColumns: `repeat(${bottom.length}, 1fr)` }}>
         {bottom.map((i) => (
           <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => cx('flex flex-col items-center gap-0.5 py-2.5 text-[0.7rem] font-semibold transition-colors', isActive ? 'text-plum-700' : 'text-ink-faint')}>
@@ -105,5 +110,11 @@ export default function AppShell() {
       </nav>
     </div>
   )
-  return teacher ? body : <StudentProvider>{body}</StudentProvider>
+  return <EvaProvider>{teacher ? body : <StudentProvider>{body}</StudentProvider>}</EvaProvider>
+}
+
+function StudentEva() {
+  const { data } = useStudent()
+  const loc = useLocation()
+  return <EvaWidget tip={studentTip(loc.pathname, data)} />
 }

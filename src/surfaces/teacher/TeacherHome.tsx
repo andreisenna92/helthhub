@@ -5,6 +5,7 @@ import { useAuth } from '../../lib/auth'
 import { sb } from '../../lib/supabase'
 import { errMsg, must, useLoad } from '../../lib/hooks'
 import type { ClassRow, OverviewRow } from '../../lib/types'
+import { EvaWelcome } from '../../eva/EvaWelcome'
 import { Badge, Button, Card, CardHeader, Dialog, Empty, ErrorNote, Loading, PageHeader, Stat, TextField, useToast } from '../../ui'
 
 type ClassStats = { klass: ClassRow; rows: OverviewRow[] }
@@ -44,6 +45,8 @@ export default function TeacherHome() {
       />
       {loading ? <Loading /> : error ? <ErrorNote error={error} onRetry={reload} /> : (
         <>
+          <EvaWelcome state={alerts || toReview ? 'warning' : 'greeting'} title={`Oi, ${profile?.full_name.split(' ')[0] || 'professor'}! Eu sou a Eva.`}
+            text={alerts || toReview || waiting ? [alerts && `${alerts} estudante(s) com alerta no último mês`, toReview && `${toReview} simulação(ões) aguardando avaliação`, waiting && `${waiting} estudante(s) sem paciente`].filter(Boolean).join(' · ') + '.' : 'Nada urgente nas suas turmas agora. Posso resumir qualquer acompanhamento quando você abrir.'} />
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             <Stat label="Estudantes" value={all.length} hint={`${teacherClasses.length} turma(s)`} />
             <Stat label="Simulações ativas" value={withSim.filter((r) => r.sim_status === 'active').length} />

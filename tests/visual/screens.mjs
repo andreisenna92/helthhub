@@ -22,7 +22,7 @@ const T = {
   cases: d.cases.map((c) => ({ ...c, case_conditions: d.case_conditions, assignments: [{ status: 'active' }] })),
   assignments: d.assignments.map((a) => ({ ...a, simulations: { id: sim.id } })),
   comments: [{ id: 'cm1', simulation_id: sim.id, month: 3, author_id: TEACHER, body: 'Reveja a energia do plano: ainda está abaixo do gasto basal.', created_at: new Date().toISOString(), profiles: { full_name: 'Prof E2E' } }],
-  evaluations: [], activity_log: [{ id: 1, action: 'assign', entity: 'assignment', created_at: new Date().toISOString(), details: {} }],
+  eva_messages: [], evaluations: [], activity_log: [{ id: 1, action: 'assign', entity: 'assignment', created_at: new Date().toISOString(), details: {} }],
   notifications: [{ id: 'n1', title: 'Você recebeu um novo paciente!', body: 'Sua missão começa agora. Conheça sua história, entenda suas necessidades e conduza seu acompanhamento nutricional durante os próximos 12 meses.', link: '/app', read_at: null, created_at: new Date().toISOString() }],
 }
 const overview = [{ student_id: STUDENT, student_name: 'Aluno E2E', assignment_id: d.assignments[0].id, case_id: d.cases[0].id, case_name: d.cases[0].full_name, difficulty: 'intermediate', simulation_id: sim.id, current_month: 5, sim_status: 'active', last_adherence: 33, initial_weight: 86, last_weight: 79.5, alerts_last: 1, plan_versions: 2, grade: null, last_activity: new Date().toISOString(), joined_at: new Date().toISOString() }]
@@ -50,6 +50,12 @@ async function session(page, uid, email) {
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
     if (path.startsWith('/auth/v1/user')) return json(user)
     if (path === '/rest/v1/rpc/class_overview') return json(overview)
+    if (path === '/functions/v1/eva-chat') {
+      const b = JSON.parse(req.postData() || '{}')
+      if (b.action === 'status') return json({ role: uid === TEACHER ? 'teacher' : 'student', ai: { configured: false }, quick: uid === TEACHER ? [{ id: 'atencao', label: 'Quem precisa de atenção?' }, { id: 'turma', label: 'Resumo das turmas' }] : [{ id: 'pendencias', label: 'O que falta neste mês?' }, { id: 'resumo_paciente', label: 'Resumo do paciente' }, { id: 'exames', label: 'Exames fora da referência' }] })
+      const now = new Date().toISOString()
+      return json({ messages: [{ id: 'q' + Date.now(), role: 'user', content: 'Exames fora da referência', mode: 'guide', route: '/app', created_at: now }, { id: 'a' + Date.now(), role: 'assistant', content: '### Exames mais recentes\n**Registrado**\n- Glicemia de jejum: 141 mg/dL (acima da referência)\n- HbA1c: 7,5 % (acima da referência)\n\n**Para refletir**\n- Relacione cada resultado às condições e ao objetivo do paciente.\n- A interpretação é educacional; o diagnóstico é sempre médico.\n\n_Resumo automático dos dados registrados, feito por regras — não é uma resposta de IA._', mode: 'guide', route: '/app', created_at: now }] })
+    }
     if (path.startsWith('/functions/v1/')) return json({ month: 6, adherence_pct: 58, weight_kg: 78.9, alerts: [] })
     if (path.startsWith('/rest/v1/')) {
       const table = path.split('/')[3]
@@ -84,6 +90,25 @@ for (const [, uid, pages] of shots) {
     }
     await ctx.close()
   }
+}
+// Eva: conversa aberta com um atalho respondido
+for (const [vp, opts] of [['desk', { viewport: { width: 1360, height: 900 } }], ['mob', devices['Pixel 7']]]) {
+  const ctx = await browser.newContext(opts)
+  const page = await ctx.newPage()
+  page.on('pageerror', (e) => errors.push(`eva ${vp} ${e.message}`))
+  await session(page, STUDENT, 'e2e.aluno@example.com')
+  await page.goto('http://localhost:4173/app/evolucao'); await page.waitForTimeout(2500)
+  await page.screenshot({ path: `${outDir}/eva-dica-${vp}.png` })
+  await page.getByRole('button', { name: /Abrir conversa com a Eva/ }).click()
+  await page.getByRole('button', { name: 'Exames fora da referência' }).click()
+  await page.waitForTimeout(900)
+  await page.screenshot({ path: `${outDir}/eva-conversa-${vp}.png` })
+  await ctx.close()
+}
+{
+  const page = await browser.newPage({ viewport: { width: 1360, height: 900 } })
+  await page.goto('http://localhost:4173/design/eva'); await page.waitForTimeout(1200)
+  await page.screenshot({ path: `${outDir}/eva-guia.png`, fullPage: true })
 }
 await browser.close()
 console.log(errors.length ? errors.join('\n') : 'sem erros de página')

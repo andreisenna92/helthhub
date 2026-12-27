@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { EvaAssistant } from '../../eva/EvaAssistant'
 import { Logo, LogoMark } from '../../ui/Logo'
 import { AvatarArt, BG_COLORS, HAIR_COLORS, SKIN_TONES, TOP_COLORS } from '../../ui/Avatar'
 import { Badge, Button, Card, CardHeader, FictionNotice, Meter, MonthRail, Notice, Select, Stat, Tabs, TextField, useToast } from '../../ui'
@@ -19,6 +21,13 @@ export default function DesignSystem() {
     <div className="mx-auto max-w-6xl px-4 py-12">
       <h1 className="font-display text-[2.2rem] font-semibold tracking-[-0.03em]">Design system Clinova</h1>
       <p className="mt-2 max-w-[62ch] text-ink-soft">Tokens e componentes usados em todas as telas. Fonte única: <code className="rounded bg-lav-100 px-1.5 text-[0.85em]">src/index.css</code> e <code className="rounded bg-lav-100 px-1.5 text-[0.85em]">src/ui</code>.</p>
+
+      <Block title="Eva, a assistente">
+        <Link to="/design/eva" className="flex items-center gap-4 rounded-lg border border-plum-200 bg-lav-50 p-4 hover:bg-lav-100">
+          <EvaAssistant state="greeting" size={56} />
+          <span><span className="block font-display font-semibold">Guia de identidade da Eva</span><span className="text-[0.88rem] text-ink-soft">Traços, estados do componente, biblioteca de poses e tom de voz.</span></span>
+        </Link>
+      </Block>
 
       <Block title="Marca">
         <div className="flex flex-wrap items-center gap-8">

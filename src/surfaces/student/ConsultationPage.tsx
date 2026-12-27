@@ -4,6 +4,9 @@ import { AlertTriangle, CheckCircle2, Salad } from 'lucide-react'
 import { useStudent } from '../../lib/student'
 import { sb } from '../../lib/supabase'
 import { errMsg } from '../../lib/hooks'
+import { EvaAssistant } from '../../eva/EvaAssistant'
+import { useEva } from '../../eva/useEva'
+import type { EvaState } from '../../eva/assets'
 import { STRATEGIES } from '../../../supabase/functions/_shared/engine/engine.ts'
 import { Badge, Button, Card, CardHeader, Dialog, Empty, ErrorNote, Field, Loading, MonthRail, Notice, PageHeader, TextAreaField, TextField, cx, useToast } from '../../ui'
 import { dec } from '../../lib/format'
@@ -21,6 +24,7 @@ export default function ConsultationPage() {
   const [confirm, setConfirm] = useState(false)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
   const [dirty, setDirty] = useState(false)
+  const eva = useEva()
 
   const sim = data?.simulation
   const month = sim?.current_month ?? 0
@@ -71,7 +75,8 @@ export default function ConsultationPage() {
         try { msg = (await (error as { context?: Response }).context?.json())?.error ?? msg } catch { /* mantém a mensagem original */ }
         throw new Error(msg)
       }
-      setConfirm(false); setOutcome(res as Outcome); await reload()
+      const o = res as Outcome
+      setConfirm(false); setOutcome(o); eva?.react(outcomeEva(o).state, outcomeEva(o).text); await reload()
     } catch (e) { toast(errMsg(e), 'rose') } finally { setFinishing(false) }
   }
 
@@ -150,6 +155,7 @@ export default function ConsultationPage() {
         footer={<><Button variant="ghost" onClick={() => setOutcome(null)}>Fechar</Button><Link to="/app/evolucao"><Button>Ver evolução</Button></Link></>}>
         {outcome && (
           <div className="grid gap-3">
+            <div className="flex items-center gap-3 rounded-md bg-lav-50 p-3"><EvaAssistant state={outcomeEva(outcome).state} size={56} /><p className="text-[0.9rem]"><strong>Eva:</strong> {outcomeEva(outcome).text}</p></div>
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-md bg-lav-50 p-4"><p className="text-[0.78rem] text-ink-soft">Adesão</p><p className="font-display text-2xl font-semibold tabular">{outcome.adherence_pct}%</p></div>
               <div className="rounded-md bg-lav-50 p-4"><p className="text-[0.78rem] text-ink-soft">Peso</p><p className="font-display text-2xl font-semibold tabular">{dec(outcome.weight_kg, 1)} kg</p></div>
@@ -161,4 +167,11 @@ export default function ConsultationPage() {
       </Dialog>
     </>
   )
+}
+
+function outcomeEva(o: Outcome): { state: EvaState; text: string } {
+  if (o.alerts.some((a) => a.level === 'alert')) return { state: 'warning', text: 'Apareceu um alerta importante. Leia o detalhe e avalie encaminhamento na próxima consulta.' }
+  if (o.adherence_pct >= 70) return { state: 'celebrating', text: 'Ótima adesão neste mês! Observe se os indicadores do objetivo acompanham.' }
+  if (o.adherence_pct >= 45) return { state: 'happy', text: 'Adesão razoável. Veja no relato o que ainda atrapalha o paciente.' }
+  return { state: 'sad', text: 'Mês difícil para o paciente. Releia as barreiras e o “Por que isso aconteceu?”: você consegue ajustar a estratégia.' }
 }

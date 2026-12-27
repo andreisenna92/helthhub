@@ -8,6 +8,9 @@ export const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
   sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9,
 }
 
+/** Número com vírgula decimal, para mensagens em português. */
+const br = (n: number, d = 1) => round(n, d).toLocaleString("pt-BR")
+
 export function round(n: number, d = 1) {
   const f = 10 ** d
   return Math.round(n * f) / f
@@ -117,9 +120,9 @@ export function analyzePlan(t: Totals, profile: CaseProfile, conds: Condition[],
   else if (t.kcal < needs.target * 0.8) w.push({ level: 'attention', code: 'kcal_low', message: `Energia ${round((1 - t.kcal / needs.target) * 100, 0)}% abaixo da meta estimada (${needs.target} kcal).` })
   else if (t.kcal > needs.target * 1.2) w.push({ level: 'attention', code: 'kcal_high', message: `Energia ${round((t.kcal / needs.target - 1) * 100, 0)}% acima da meta estimada (${needs.target} kcal).` })
   const ptnKg = t.protein_g / weight
-  if (ptnKg < 0.8) w.push({ level: 'attention', code: 'protein_low', message: `Proteína de ${round(ptnKg, 2)} g/kg, abaixo de 0,8 g/kg.` })
-  if (has(conds, 'kidney_disease') && ptnKg > 1.0) w.push({ level: 'alert', code: 'protein_kidney', message: `Paciente com doença renal e proteína de ${round(ptnKg, 2)} g/kg. Revise a oferta proteica.` })
-  else if (ptnKg > 2.2) w.push({ level: 'attention', code: 'protein_high', message: `Proteína muito alta (${round(ptnKg, 2)} g/kg).` })
+  if (ptnKg < 0.8) w.push({ level: 'attention', code: 'protein_low', message: `Proteína de ${br(ptnKg, 2)} g/kg, abaixo de 0,8 g/kg.` })
+  if (has(conds, 'kidney_disease') && ptnKg > 1.0) w.push({ level: 'alert', code: 'protein_kidney', message: `Paciente com doença renal e proteína de ${br(ptnKg, 2)} g/kg. Revise a oferta proteica.` })
+  else if (ptnKg > 2.2) w.push({ level: 'attention', code: 'protein_high', message: `Proteína muito alta (${br(ptnKg, 2)} g/kg).` })
   const split = macroSplit(t)
   if (split.carbs < 45 || split.carbs > 65) w.push({ level: 'info', code: 'carbs_range', message: `Carboidratos em ${split.carbs}% da energia (faixa usual: 45–65%).` })
   if (split.fat < 20 || split.fat > 35) w.push({ level: 'info', code: 'fat_range', message: `Gorduras em ${split.fat}% da energia (faixa usual: 20–35%).` })
@@ -127,7 +130,7 @@ export function analyzePlan(t: Totals, profile: CaseProfile, conds: Condition[],
   const satPct = t.kcal > 0 ? (t.sat_fat_g * 9) / t.kcal * 100 : 0
   if (satPct > 10) w.push({ level: has(conds, 'dyslipidemia', 'cardiovascular_event_history', 'metabolic_syndrome') ? 'alert' : 'attention', code: 'satfat', message: `Gordura saturada em ${round(satPct, 0)}% da energia (meta usual: abaixo de 10%).` })
   if (has(conds, 'hypertension') && t.sodium_mg > 2000) w.push({ level: 'alert', code: 'sodium', message: `Paciente hipertenso com ${round(t.sodium_mg, 0)} mg de sódio nos alimentos do plano (sem contar o sal de preparo).` })
-  if (has(conds, 'anemia') && t.iron_mg < (profile.sex === 'female' ? 18 : 8)) w.push({ level: 'attention', code: 'iron', message: `Paciente com anemia e ${round(t.iron_mg, 1)} mg de ferro no plano.` })
+  if (has(conds, 'anemia') && t.iron_mg < (profile.sex === 'female' ? 18 : 8)) w.push({ level: 'attention', code: 'iron', message: `Paciente com anemia e ${br(t.iron_mg, 1)} mg de ferro no plano.` })
   if (t.meals < 3) w.push({ level: 'attention', code: 'few_meals', message: `O plano tem ${t.meals} refeição(ões) com alimentos. Confira a distribuição ao longo do dia.` })
   return [...findConflicts(foodNames, conds, profile.anamnesis ?? {}), ...w]
 }

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ClipboardCheck, FileText, Hourglass, LineChart, Salad } from 'lucide-react'
+import { ArrowRight, ClipboardCheck, FileText, LineChart, Salad } from 'lucide-react'
 import { useAuth } from '../../lib/auth'
 import { useStudent } from '../../lib/student'
 import { sb } from '../../lib/supabase'
@@ -9,6 +9,9 @@ import { bmi } from '../../../supabase/functions/_shared/engine/nutrition.ts'
 import { PatientAvatar } from '../../ui/Avatar'
 import { Badge, Button, Card, CardHeader, Empty, ErrorNote, FictionNotice, Input, Loading, MonthRail, Notice, PageHeader, useToast } from '../../ui'
 import { WeightAdherenceChart } from '../shared/SimViews'
+import { EvaWelcome } from '../../eva/EvaWelcome'
+import { EvaAssistant } from '../../eva/EvaAssistant'
+import { studentTip } from '../../eva/tips'
 import { dec } from '../../lib/format'
 
 export default function StudentHome() {
@@ -27,7 +30,7 @@ export default function StudentHome() {
       <>
         <PageHeader eyebrow={data.klass.name} title={`Olá, ${first}`} />
         <Card>
-          <Empty icon={<Hourglass className="size-5" />} title="Aguardando paciente"
+          <Empty icon={<EvaAssistant state="curious" size={56} />} title="Aguardando paciente"
             action={<Button loading={busy} onClick={async () => {
               setBusy(true)
               const { data: id, error } = await sb().rpc('request_patient', { p_class: data.klass.id })
@@ -58,6 +61,7 @@ export default function StudentHome() {
   return (
     <>
       <PageHeader eyebrow={klass.name} title={`Olá, ${first}`} subtitle="Seu paciente fictício está esperando a próxima decisão." />
+      {(() => { const t = studentTip('/app', data); return <EvaWelcome state={t?.state ?? 'greeting'} title={`Oi, ${first}! Eu sou a Eva.`} text={t?.text ?? 'Estou por aqui para resumir os dados do seu paciente e lembrar o que falta em cada mês.'} /> })()}
       {sim.status === 'paused' && <Notice tone="amber" title="Simulação pausada pelo professor" className="mb-5">Você pode consultar os dados, mas não pode salvar planos nem finalizar meses até a retomada.</Notice>}
 
       <Card className="overflow-hidden">

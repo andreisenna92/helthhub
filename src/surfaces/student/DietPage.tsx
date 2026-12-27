@@ -7,6 +7,8 @@ import { loadFoods, searchFoods, type FoodRow } from '../../lib/foods'
 import type { PlanVersion } from '../../lib/types'
 import { analyzePlan, computeTotals, estimateNeeds, itemNutrients, macroSplit } from '../../../supabase/functions/_shared/engine/nutrition.ts'
 import type { PlanMeal, Totals } from '../../../supabase/functions/_shared/engine/types.ts'
+import { setEvaDraft } from '../../eva/store'
+import { EvaAssistant } from '../../eva/EvaAssistant'
 import { Badge, Button, Card, CardHeader, Dialog, Empty, ErrorNote, Input, Loading, Meter, Notice, PageHeader, Select, Tabs, TextAreaField, cx, useToast } from '../../ui'
 import { dec } from '../../lib/format'
 
@@ -39,6 +41,9 @@ export default function DietPage() {
     window.addEventListener('beforeunload', h)
     return () => window.removeEventListener('beforeunload', h)
   }, [dirty])
+
+  useEffect(() => { setEvaDraft(dirty ? meals : null) }, [meals, dirty])
+  useEffect(() => () => setEvaDraft(null), [])
 
   const byId = foodsQ.data?.byId
   const totals = useMemo(() => (byId ? computeTotals(meals, byId) : null), [meals, byId])
@@ -190,7 +195,7 @@ function TotalsPanel({ totals, needs, weight, warnings }: { totals: Totals; need
         </dl>
       </Card>
       <Card>
-        <CardHeader title="Alertas educacionais" subtitle="Regras de apoio ao raciocínio. A decisão é sua." />
+        <CardHeader title="Alertas educacionais" subtitle="Regras de apoio ao raciocínio. A decisão é sua." action={<EvaAssistant state={warnings.some((w) => w.level === 'alert') ? 'warning' : warnings.length ? 'explaining' : 'success'} size={40} />} />
         <ul className="grid gap-2 p-4">
           {warnings.length ? warnings.map((w) => (
             <li key={w.code + w.message} className={cx('rounded-md px-3 py-2 text-[0.84rem]', w.level === 'alert' ? 'bg-rose-50 text-ink' : w.level === 'attention' ? 'bg-amber-50 text-ink' : 'bg-sky-50 text-ink')}>{w.message}</li>
