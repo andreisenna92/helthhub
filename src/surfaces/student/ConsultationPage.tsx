@@ -6,6 +6,7 @@ import { sb } from '../../lib/supabase'
 import { errMsg } from '../../lib/hooks'
 import { STRATEGIES } from '../../../supabase/functions/_shared/engine/engine.ts'
 import { Badge, Button, Card, CardHeader, Dialog, Empty, ErrorNote, Field, Loading, MonthRail, Notice, PageHeader, TextAreaField, TextField, cx, useToast } from '../../ui'
+import { dec } from '../../lib/format'
 
 type Form = { assessment: string; problems: string; goals: string; strategies: string[]; referral: boolean; referral_to: string; incident_notes: string; justification: string }
 const EMPTY: Form = { assessment: '', problems: '', goals: '', strategies: [], referral: false, referral_to: '', incident_notes: '', justification: '' }
@@ -119,13 +120,13 @@ export default function ConsultationPage() {
             </div>
           </Card>
 
-          <aside className="grid content-start gap-4">
+          <aside className="order-first grid content-start gap-4 xl:order-none">
             <Card>
               <CardHeader title={last ? `Relato do mês ${last.month}` : 'Primeira consulta'} />
               <div className="grid gap-3 p-5 text-[0.9rem]">
                 {last ? <>
                   <blockquote className="border-l-2 border-plum-200 pl-3">“{last.patient_report}”</blockquote>
-                  <div className="flex flex-wrap gap-1.5"><Badge tone={last.adherence_pct >= 70 ? 'leaf' : last.adherence_pct >= 45 ? 'amber' : 'rose'}>Adesão {last.adherence_pct}%</Badge><Badge tone="plum">{Number(last.weight_kg).toFixed(1)} kg</Badge></div>
+                  <div className="flex flex-wrap gap-1.5"><Badge tone={last.adherence_pct >= 70 ? 'leaf' : last.adherence_pct >= 45 ? 'amber' : 'rose'}>Adesão {last.adherence_pct}%</Badge><Badge tone="plum">{dec(Number(last.weight_kg), 1)} kg</Badge></div>
                   {last.events.map((e, i) => <Badge key={i} tone="amber">{e.title}</Badge>)}
                   {last.alerts.map((a, i) => <div key={i} className={cx('flex gap-2 rounded-md px-3 py-2 text-[0.84rem]', a.level === 'alert' ? 'bg-rose-50' : 'bg-amber-50')}><AlertTriangle className="mt-0.5 size-4 shrink-0" /><span><strong>{a.title}.</strong> {a.detail}</span></div>)}
                 </> : <p className="text-ink-soft">Use a anamnese, o recordatório e os exames iniciais na ficha do paciente para a primeira avaliação.</p>}
@@ -151,7 +152,7 @@ export default function ConsultationPage() {
           <div className="grid gap-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-md bg-lav-50 p-4"><p className="text-[0.78rem] text-ink-soft">Adesão</p><p className="font-display text-2xl font-semibold tabular">{outcome.adherence_pct}%</p></div>
-              <div className="rounded-md bg-lav-50 p-4"><p className="text-[0.78rem] text-ink-soft">Peso</p><p className="font-display text-2xl font-semibold tabular">{outcome.weight_kg.toFixed(1)} kg</p></div>
+              <div className="rounded-md bg-lav-50 p-4"><p className="text-[0.78rem] text-ink-soft">Peso</p><p className="font-display text-2xl font-semibold tabular">{dec(outcome.weight_kg, 1)} kg</p></div>
             </div>
             {outcome.alerts.map((a, i) => <Notice key={i} tone={a.level === 'alert' ? 'rose' : 'amber'} title={a.title}>{a.detail}</Notice>)}
             {!outcome.alerts.length && <Notice tone="leaf">Nenhum alerta neste mês.</Notice>}

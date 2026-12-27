@@ -72,15 +72,16 @@ export function Field({ label, hint, error, children, className, htmlFor }: { la
     </div>
   )
 }
-const INPUT = 'w-full rounded-md border border-line-strong bg-white px-3 text-[0.92rem] text-ink placeholder:text-ink-faint transition-colors hover:border-ink-faint focus:border-plum-600 focus:outline-none focus:ring-3 focus:ring-plum-200 disabled:bg-surface'
+const INPUT = 'rounded-md border border-line-strong bg-white px-3 text-[0.92rem] text-ink placeholder:text-ink-faint transition-colors hover:border-ink-faint focus:border-plum-600 focus:outline-none focus:ring-3 focus:ring-plum-200 disabled:bg-surface'
+const width = (c?: string) => (/(^|\s)w-/.test(c ?? '') ? '' : 'w-full')
 export function Input(p: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...p} className={cx(INPUT, 'h-10', p.className)} />
+  return <input {...p} className={cx(INPUT, width(p.className), 'h-10', p.className)} />
 }
 export function Textarea(p: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea rows={3} {...p} className={cx(INPUT, 'py-2 leading-relaxed', p.className)} />
+  return <textarea rows={3} {...p} className={cx(INPUT, width(p.className), 'py-2 leading-relaxed', p.className)} />
 }
 export function Select(p: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={cx(INPUT, 'h-10 pr-8', p.className)} />
+  return <select {...p} className={cx(INPUT, width(p.className), 'h-10 pr-8', p.className)} />
 }
 /** Campo com rótulo já ligado ao input (id automático). */
 export function TextField({ label, hint, error, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; error?: string | null }) {
@@ -180,11 +181,11 @@ export function MonthRail({ current, total, labMonths = [], finished, onSelect, 
         const now = m === current && !finished
         const isSel = selected === m
         const node = (
-          <span className={cx('relative grid size-7 place-items-center rounded-full text-[0.7rem] font-semibold tabular transition-colors sm:size-8',
+          <span className={cx('relative grid size-[22px] place-items-center rounded-full text-[0.62rem] font-semibold tabular transition-colors sm:size-8 sm:text-[0.7rem]',
             done ? 'bg-plum-700 text-white' : now ? 'bg-white text-plum-800 ring-2 ring-plum-600' : 'bg-white text-ink-faint ring-1 ring-line-strong',
             isSel && 'ring-2 ring-offset-2 ring-sky-600')}>
             {m}
-            {labMonths.includes(m) && <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-white bg-sky-600" title="Mês com exames" />}
+            {labMonths.includes(m) && <span className="absolute -top-1 -right-1 size-2 rounded-full border sm:size-2.5 sm:border-2 border-white bg-sky-600" title="Mês com exames" />}
           </span>
         )
         return (

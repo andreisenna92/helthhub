@@ -5,6 +5,7 @@ import { sb } from '../../lib/supabase'
 import { errMsg, must, useLoad } from '../../lib/hooks'
 import { DIFFICULTY_LABEL, type ClassRow, type OverviewRow } from '../../lib/types'
 import { Badge, Button, Card, CardHeader, Dialog, Empty, ErrorNote, Loading, Meter, PageHeader, Select, useToast } from '../../ui'
+import { dec } from '../../lib/format'
 
 const STATUS: Record<string, { label: string; tone: 'leaf' | 'amber' | 'plum' }> = {
   active: { label: 'Em andamento', tone: 'plum' }, paused: { label: 'Pausada', tone: 'amber' }, finished: { label: 'Concluída', tone: 'leaf' },
@@ -91,7 +92,7 @@ export default function ClassDetail() {
                       <td className="px-3 py-3">
                         {r.last_adherence != null ? <div className="flex w-28 items-center gap-2"><Meter value={r.last_adherence} label="Adesão" tone={r.last_adherence >= 70 ? 'leaf' : r.last_adherence >= 45 ? 'amber' : 'rose'} /><span className="tabular text-[0.8rem]">{r.last_adherence}%</span></div> : '—'}
                       </td>
-                      <td className="px-3 py-3 tabular">{r.last_weight != null ? <>{Number(r.last_weight).toFixed(1)} kg <span className="text-[0.76rem] text-ink-faint">({delta! > 0 ? '+' : ''}{delta!.toFixed(1)})</span></> : '—'}</td>
+                      <td className="px-3 py-3 tabular">{r.last_weight != null ? <>{dec(Number(r.last_weight), 1)} kg <span className="text-[0.76rem] text-ink-faint">({delta! > 0 ? '+' : ''}{dec(delta!, 1)})</span></> : '—'}</td>
                       <td className="px-3 py-3 tabular">{r.grade ?? '—'}</td>
                       <td className="px-5 py-3">
                         <div className="flex justify-end gap-1">

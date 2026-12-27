@@ -5,9 +5,10 @@ import { sb } from '../../lib/supabase'
 import { errMsg, useLoad } from '../../lib/hooks'
 import { loadFoods, searchFoods, type FoodRow } from '../../lib/foods'
 import type { PlanVersion } from '../../lib/types'
-import { analyzePlan, computeTotals, estimateNeeds, itemNutrients, macroSplit, round } from '../../../supabase/functions/_shared/engine/nutrition.ts'
+import { analyzePlan, computeTotals, estimateNeeds, itemNutrients, macroSplit } from '../../../supabase/functions/_shared/engine/nutrition.ts'
 import type { PlanMeal, Totals } from '../../../supabase/functions/_shared/engine/types.ts'
 import { Badge, Button, Card, CardHeader, Dialog, Empty, ErrorNote, Input, Loading, Meter, Notice, PageHeader, Select, Tabs, TextAreaField, cx, useToast } from '../../ui'
+import { dec } from '../../lib/format'
 
 const DEFAULT_MEALS: PlanMeal[] = [
   { name: 'Café da manhã', time: '07:00', items: [] }, { name: 'Lanche da manhã', time: '10:00', items: [] },
@@ -112,7 +113,7 @@ function MealCard({ meal, foods, byId, disabled, onRename, onTime, onAdd, onGram
   return (
     <Card>
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
-        <Input aria-label="Nome da refeição" className="h-9 max-w-[14rem] border-transparent font-display font-semibold hover:border-line-strong" value={meal.name} disabled={disabled} onChange={(e) => onRename(e.target.value)} />
+        <Input aria-label="Nome da refeição" className="h-9 w-auto min-w-0 flex-1 border-transparent font-display font-semibold hover:border-line-strong sm:max-w-[16rem]" value={meal.name} disabled={disabled} onChange={(e) => onRename(e.target.value)} />
         <Input aria-label="Horário" type="time" className="h-9 w-28" value={meal.time ?? ''} disabled={disabled} onChange={(e) => onTime(e.target.value)} />
         <span className="ml-auto text-[0.84rem] font-semibold tabular text-plum-800">{Math.round(kcal)} kcal</span>
         {!disabled && <Button size="sm" variant="ghost" aria-label={`Remover ${meal.name}`} onClick={onRemove}><Trash2 className="size-4" /></Button>}
@@ -124,10 +125,10 @@ function MealCard({ meal, foods, byId, disabled, onRename, onTime, onAdd, onGram
             if (!f) return <li key={i} className="px-4 py-2 text-sm text-rose-600">Alimento removido da tabela</li>
             const n = itemNutrients(f, it.grams)
             return (
-              <li key={i} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 sm:grid-cols-[1fr_6rem_10rem_auto]">
+              <li key={i} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 sm:grid-cols-[1fr_6rem_13rem_auto]">
                 <span className="text-[0.9rem]">{f.name}</span>
                 <div className="flex items-center gap-1"><Input aria-label={`Gramas de ${f.name}`} type="number" min={1} max={2000} className="h-8 w-20 text-right tabular" value={it.grams} disabled={disabled} onChange={(e) => onGrams(i, Math.max(0, Number(e.target.value)))} /><span className="text-[0.78rem] text-ink-faint">g</span></div>
-                <span className="text-[0.78rem] tabular text-ink-soft">{round(n.kcal ?? 0, 0)} kcal · P {round(n.protein_g ?? 0)} · C {round(n.carbs_g ?? 0)} · G {round(n.fat_g ?? 0)}</span>
+                <span className="text-[0.78rem] tabular whitespace-nowrap text-ink-soft">{dec(n.kcal ?? 0, 0)} kcal · P {dec(n.protein_g ?? 0)} · C {dec(n.carbs_g ?? 0)} · G {dec(n.fat_g ?? 0)}</span>
                 {!disabled && <button className="justify-self-end rounded p-1 text-ink-faint hover:text-rose-600" aria-label={`Remover ${f.name}`} onClick={() => onRemoveItem(i)}><X className="size-4" /></button>}
               </li>
             )
@@ -150,7 +151,7 @@ function MealCard({ meal, foods, byId, disabled, onRename, onTime, onAdd, onGram
               {results.length ? results.map((f, i) => (
                 <li key={f.id} role="option" aria-selected={i === active}>
                   <button className={cx('flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-[0.88rem]', i === active ? 'bg-lav-100' : 'hover:bg-lav-50')} onMouseEnter={() => setActive(i)} onClick={() => pick(f.id)}>
-                    <span>{f.name}</span><span className="shrink-0 text-[0.76rem] tabular text-ink-faint">{f.kcal != null ? `${round(f.kcal, 0)} kcal/100 g` : 'sem dado'}</span>
+                    <span>{f.name}</span><span className="shrink-0 text-[0.76rem] tabular text-ink-faint">{f.kcal != null ? `${dec(f.kcal, 0)} kcal/100 g` : 'sem dado'}</span>
                   </button>
                 </li>
               )) : <li className="px-3 py-2 text-sm text-ink-soft">Nenhum alimento encontrado na TACO.</li>}
@@ -170,21 +171,21 @@ function TotalsPanel({ totals, needs, weight, warnings }: { totals: Totals; need
     <div className="grid gap-4">
       <Card className="p-5">
         <p className="text-[0.8rem] text-ink-soft">Energia do plano</p>
-        <p className="font-display text-[2rem] font-semibold tabular leading-tight">{round(totals.kcal, 0)} <span className="text-base text-ink-soft">kcal</span></p>
+        <p className="font-display text-[2rem] font-semibold tabular leading-tight">{dec(totals.kcal, 0)} <span className="text-base text-ink-soft">kcal</span></p>
         <div className="mt-2"><Meter value={Math.min(pct, 150)} max={150} label="Energia em relação à meta" tone={pct < 80 || pct > 115 ? 'amber' : 'leaf'} /></div>
         <p className="mt-1.5 text-[0.78rem] text-ink-soft">Meta estimada {needs.target} kcal · GEB {needs.bmr} · GET {needs.tdee}</p>
         <div className="mt-4 flex h-3 overflow-hidden rounded-full" role="img" aria-label={`Carboidratos ${split.carbs}%, proteínas ${split.protein}%, gorduras ${split.fat}%`}>
           <span className="grow-bar bg-sky-600" style={{ width: `${split.carbs}%` }} /><span className="grow-bar bg-plum-600" style={{ width: `${split.protein}%` }} /><span className="grow-bar bg-amber-600" style={{ width: `${split.fat}%` }} />
         </div>
         <dl className="mt-3 grid grid-cols-3 gap-2 text-[0.8rem]">
-          <div><dt className="flex items-center gap-1 text-ink-soft"><span className="size-2 rounded-full bg-sky-600" />Carboidratos</dt><dd className="font-semibold tabular">{round(totals.carbs_g, 0)} g · {split.carbs}%</dd></div>
-          <div><dt className="flex items-center gap-1 text-ink-soft"><span className="size-2 rounded-full bg-plum-600" />Proteínas</dt><dd className="font-semibold tabular">{round(totals.protein_g, 0)} g · {split.protein}%</dd></div>
-          <div><dt className="flex items-center gap-1 text-ink-soft"><span className="size-2 rounded-full bg-amber-600" />Gorduras</dt><dd className="font-semibold tabular">{round(totals.fat_g, 0)} g · {split.fat}%</dd></div>
+          <div><dt className="flex items-center gap-1 text-ink-soft"><span className="size-2 rounded-full bg-sky-600" />Carboidratos</dt><dd className="font-semibold tabular">{dec(totals.carbs_g, 0)} g · {split.carbs}%</dd></div>
+          <div><dt className="flex items-center gap-1 text-ink-soft"><span className="size-2 rounded-full bg-plum-600" />Proteínas</dt><dd className="font-semibold tabular">{dec(totals.protein_g, 0)} g · {split.protein}%</dd></div>
+          <div><dt className="flex items-center gap-1 text-ink-soft"><span className="size-2 rounded-full bg-amber-600" />Gorduras</dt><dd className="font-semibold tabular">{dec(totals.fat_g, 0)} g · {split.fat}%</dd></div>
         </dl>
         <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-line pt-3 text-[0.82rem]">
           {[
-            ['Proteína/kg', pkg ? `${round(pkg)} g/kg` : '—'], ['Fibras', `${round(totals.fiber_g)} g`], ['Gordura saturada', `${round(totals.sat_fat_g)} g`],
-            ['Sódio', `${round(totals.sodium_mg, 0)} mg`], ['Ferro', `${round(totals.iron_mg)} mg`], ['Cálcio', `${round(totals.calcium_mg, 0)} mg`], ['Potássio', `${round(totals.potassium_mg, 0)} mg`], ['Refeições', String(totals.meals)],
+            ['Proteína/kg', pkg ? `${dec(pkg)} g/kg` : '—'], ['Fibras', `${dec(totals.fiber_g)} g`], ['Gordura saturada', `${dec(totals.sat_fat_g)} g`],
+            ['Sódio', `${dec(totals.sodium_mg, 0)} mg`], ['Ferro', `${dec(totals.iron_mg)} mg`], ['Cálcio', `${dec(totals.calcium_mg, 0)} mg`], ['Potássio', `${dec(totals.potassium_mg, 0)} mg`], ['Refeições', String(totals.meals)],
           ].map(([k, v]) => <div key={k} className="flex justify-between"><dt className="text-ink-soft">{k}</dt><dd className="font-medium tabular">{v}</dd></div>)}
         </dl>
       </Card>
@@ -233,7 +234,7 @@ function Versions({ plans, byId, onRestore }: { plans: PlanVersion[]; byId: Map<
             <li key={p.id} className="flex flex-wrap items-start gap-3 px-5 py-3">
               <Badge tone="plum">v{p.version}</Badge>
               <div className="min-w-0 flex-1">
-                <p className="text-[0.86rem] text-ink-soft">Mês {p.month} · {new Date(p.created_at).toLocaleString('pt-BR')} · {round(Number(p.totals.kcal ?? 0), 0)} kcal</p>
+                <p className="text-[0.86rem] text-ink-soft">Mês {p.month} · {new Date(p.created_at).toLocaleString('pt-BR')} · {dec(Number(p.totals.kcal ?? 0), 0)} kcal</p>
                 <p className="mt-0.5 text-[0.92rem]">{p.justification}</p>
               </div>
               <Button size="sm" variant="ghost" onClick={() => onRestore(p)}>Usar como base</Button>
@@ -255,7 +256,7 @@ function Versions({ plans, byId, onRestore }: { plans: PlanVersion[]; byId: Map<
                 <tbody className="divide-y divide-line">
                   {([['kcal', 'Energia', 'kcal', 0], ['protein_g', 'Proteínas', 'g', 1], ['carbs_g', 'Carboidratos', 'g', 1], ['fat_g', 'Gorduras', 'g', 1], ['fiber_g', 'Fibras', 'g', 1], ['sat_fat_g', 'Saturada', 'g', 1], ['sodium_mg', 'Sódio', 'mg', 0]] as [keyof Totals, string, string, number][]).map(([k, l, u, d]) => {
                     const diff = tb[k] - ta[k]
-                    return <tr key={k}><td className="py-2">{l}</td><td className="tabular">{round(ta[k], d)} {u}</td><td className="tabular">{round(tb[k], d)} {u}</td><td className={cx('tabular font-medium', diff > 0 ? 'text-leaf-600' : diff < 0 ? 'text-rose-600' : 'text-ink-faint')}>{diff > 0 ? '+' : ''}{round(diff, d)} {u}</td></tr>
+                    return <tr key={k}><td className="py-2">{l}</td><td className="tabular">{dec(ta[k], d)} {u}</td><td className="tabular">{dec(tb[k], d)} {u}</td><td className={cx('tabular font-medium', diff > 0 ? 'text-leaf-600' : diff < 0 ? 'text-rose-600' : 'text-ink-faint')}>{diff > 0 ? '+' : ''}{dec(diff, d)} {u}</td></tr>
                   })}
                 </tbody>
               </table>

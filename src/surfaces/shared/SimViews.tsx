@@ -5,6 +5,7 @@ import { STRATEGIES } from '../../../supabase/functions/_shared/engine/engine.ts
 import type { CaseLab, ConsultationRow, Evolution, PlanVersion } from '../../lib/types'
 import { labStatus } from '../teacher/CaseBuilder'
 import { Badge, Card, Empty, cx } from '../../ui'
+import { dec } from '../../lib/format'
 
 export const strategyLabel = (code: string) => STRATEGIES.find((s) => s.code === code)?.label ?? code
 
@@ -22,8 +23,8 @@ export function WeightAdherenceChart({ evolutions, initialWeight, height = 260 }
           <YAxis yAxisId="w" tick={AX} tickLine={false} axisLine={false} domain={['dataMin - 2', 'dataMax + 2']} tickFormatter={(v) => `${Math.round(v)}`} />
           <YAxis yAxisId="a" orientation="right" domain={[0, 100]} hide />
           <Tooltip formatter={(v, n) => (n === 'Peso' ? [`${v} kg`, n] : [`${v}%`, n])} labelFormatter={(m) => `Mês ${m}`} contentStyle={{ borderRadius: 10, borderColor: '#E7E5EE', fontSize: 13 }} />
-          <Bar yAxisId="a" dataKey="adherence" name="Adesão" fill="#D9D2F6" radius={[4, 4, 0, 0]} barSize={14} />
-          <Line yAxisId="w" type="monotone" dataKey="weight" name="Peso" stroke="#4B32B4" strokeWidth={2.5} dot={{ r: 3.5, fill: '#4B32B4' }} activeDot={{ r: 5 }} />
+          <Bar isAnimationActive={false} yAxisId="a" dataKey="adherence" name="Adesão" fill="#D9D2F6" radius={[4, 4, 0, 0]} barSize={14} />
+          <Line isAnimationActive={false} yAxisId="w" type="monotone" dataKey="weight" name="Peso" stroke="#4B32B4" strokeWidth={2.5} dot={{ r: 3.5, fill: '#4B32B4' }} activeDot={{ r: 5 }} />
         </ComposedChart>
       </ResponsiveContainer>
       <div className="mt-1 flex gap-4 text-[0.76rem] text-ink-soft"><span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 bg-plum-700" />Peso (kg)</span><span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-plum-200" />Adesão ao plano (%)</span></div>
@@ -42,7 +43,7 @@ export function LabChart({ analyte, initial, evolutions }: { analyte: string; in
           {initial.ref_high != null && <ReferenceLine y={Number(initial.ref_high)} stroke="#C8433A" strokeDasharray="4 4" />}
           {initial.ref_low != null && <ReferenceLine y={Number(initial.ref_low)} stroke="#C98A12" strokeDasharray="4 4" />}
           <Tooltip formatter={(v) => [`${v} ${initial.unit}`, analyte]} labelFormatter={(m) => `Mês ${m}`} contentStyle={{ borderRadius: 10, fontSize: 13 }} />
-          <Line type="monotone" dataKey="v" stroke="#3B7DD8" strokeWidth={2} dot={{ r: 3 }} />
+          <Line isAnimationActive={false} type="monotone" dataKey="v" stroke="#3B7DD8" strokeWidth={2} dot={{ r: 3 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -87,7 +88,7 @@ export function MonthCard({ e, consultation, plan, showTrace }: { e: Evolution; 
         <h3 className="font-display font-semibold">Mês {e.month}</h3>
         <span className="ml-auto flex flex-wrap gap-1.5">
           <Badge tone={e.adherence_pct >= 70 ? 'leaf' : e.adherence_pct >= 45 ? 'amber' : 'rose'}>Adesão {e.adherence_pct}%</Badge>
-          <Badge tone="plum">{Number(e.weight_kg).toFixed(1)} kg</Badge>
+          <Badge tone="plum">{dec(Number(e.weight_kg), 1)} kg</Badge>
           {e.labs.length > 0 && <Badge tone="sky">Exames</Badge>}
         </span>
       </header>
@@ -150,8 +151,8 @@ export function SummaryCards({ evolutions, initialWeight }: { evolutions: Evolut
   return (
     <Card className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
       {[
-        ['Peso atual', last ? `${Number(last.weight_kg).toFixed(1)} kg` : initialWeight ? `${initialWeight} kg` : '—'],
-        ['Variação', delta != null ? `${delta > 0 ? '+' : ''}${delta.toFixed(1)} kg` : '—'],
+        ['Peso atual', last ? `${dec(Number(last.weight_kg), 1)} kg` : initialWeight ? `${initialWeight} kg` : '—'],
+        ['Variação', delta != null ? `${delta > 0 ? '+' : ''}${dec(delta, 1)} kg` : '—'],
         ['Adesão média', avg != null ? `${avg}%` : '—'],
         ['Alertas', String(alerts)],
       ].map(([k, v]) => <div key={k} className="px-5 py-4"><p className="text-[0.78rem] text-ink-soft">{k}</p><p className="mt-0.5 font-display text-xl font-semibold tabular">{v}</p></div>)}

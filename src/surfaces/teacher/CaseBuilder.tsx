@@ -10,6 +10,7 @@ import { BARRIERS, labKind } from '../../../supabase/functions/_shared/engine/en
 import type { ScriptEvent } from '../../../supabase/functions/_shared/engine/types.ts'
 import { AvatarArt, BG_COLORS, HAIR_COLORS, HAIR_STYLES, PatientAvatar, SKIN_TONES, TOP_COLORS } from '../../ui/Avatar'
 import { Badge, Button, Card, ErrorNote, Field, Input, Loading, Notice, Select, TextAreaField, TextField, Textarea, cx, useToast } from '../../ui'
+import { dec } from '../../lib/format'
 
 const STEPS = ['Identificação', 'Avaliação corporal', 'Condições', 'Anamnese', 'Exames', 'Comportamento', 'Objetivos e critérios'] as const
 
@@ -233,8 +234,8 @@ export default function CaseBuilder() {
                   <TextField label="Massa muscular (kg)" type="number" step="0.1" value={c.muscle_mass_kg ?? ''} onChange={(e) => up('muscle_mass_kg', num(e.target.value))} />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <Calc label="IMC" value={b != null ? b.toFixed(1) : '—'} hint={bmiClass(b) ?? 'Informe peso e altura'} />
-                  <Calc label="Relação cintura/quadril" value={c.waist_cm && c.hip_cm ? (c.waist_cm / c.hip_cm).toFixed(2) : '—'} />
+                  <Calc label="IMC" value={b != null ? dec(b, 1) : '—'} hint={bmiClass(b) ?? 'Informe peso e altura'} />
+                  <Calc label="Relação cintura/quadril" value={c.waist_cm && c.hip_cm ? dec(c.waist_cm / c.hip_cm, 2) : '—'} />
                   <Calc label="Gasto energético estimado" value={c.weight_kg && c.height_cm && c.age ? `${estimateNeeds({ ...c, activity_level: c.activity_level }).tdee} kcal` : '—'} hint="Mifflin-St Jeor × fator de atividade" />
                 </div>
                 <div>
@@ -283,7 +284,7 @@ export default function CaseBuilder() {
                     <Select id="adh" value={script.adherence_profile} onChange={(e) => upS('adherence_profile', e.target.value as CaseScript['adherence_profile'])}>{Object.entries(ADHERENCE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
                   </Field>
                   <Slider label="Consumo habitual em relação ao gasto" value={script.habitual_intake_factor} min={0.6} max={1.6} step={0.05} fmt={(v) => `${Math.round(v * 100)}%`} hint="O que o paciente come quando não segue o plano." onChange={(v) => upS('habitual_intake_factor', v)} />
-                  <Slider label="Resposta do organismo" value={script.response_factor} min={0.5} max={1.5} step={0.05} fmt={(v) => `${v.toFixed(2)}×`} hint="Menor que 1: responde mais devagar à mudança." onChange={(v) => upS('response_factor', v)} />
+                  <Slider label="Resposta do organismo" value={script.response_factor} min={0.5} max={1.5} step={0.05} fmt={(v) => `${dec(v, 2)}×`} hint="Menor que 1: responde mais devagar à mudança." onChange={(v) => upS('response_factor', v)} />
                   <Slider label="Variabilidade mês a mês" value={script.variability} min={0} max={0.3} step={0.01} fmt={(v) => `±${Math.round(v * 100)} pts`} hint="Oscilação limitada e reproduzível na adesão." onChange={(v) => upS('variability', v)} />
                 </div>
                 <fieldset>
@@ -551,7 +552,7 @@ function Preview({ c, conds, catalog, labs, script }: { c: Draft; conds: CaseCon
         </div>
         <div className="divide-y divide-line px-5 py-2">
           <Row k="Altura · peso" v={c.height_cm && c.weight_kg ? `${c.height_cm} cm · ${c.weight_kg} kg` : '—'} />
-          <Row k="IMC" v={b != null ? `${b.toFixed(1)} (${bmiClass(b)})` : '—'} />
+          <Row k="IMC" v={b != null ? `${dec(b, 1)} (${bmiClass(b)})` : '—'} />
           <Row k="Atividade" v={ACTIVITY_LABEL[c.activity_level]} />
           <Row k="Exames iniciais" v={labs.length} />
         </div>

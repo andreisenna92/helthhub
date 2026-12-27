@@ -6,6 +6,7 @@ import { PatientAvatar } from '../../ui/Avatar'
 import { Badge, Card, CardHeader, Empty, ErrorNote, FictionNotice, Loading, PageHeader, Tabs } from '../../ui'
 import { bmiClass } from '../teacher/CaseBuilder'
 import { LabChart, LabsTable } from '../shared/SimViews'
+import { dec } from '../../lib/format'
 
 const ANAM: [keyof Anamnesis, string][] = [
   ['chief_complaint', 'Queixa principal'], ['history', 'História clínica'], ['family_history', 'Histórico familiar'], ['medications', 'Medicamentos'],
@@ -55,7 +56,7 @@ export default function PatientPage() {
               <dl className="grid grid-cols-2 gap-x-6 px-5 sm:grid-cols-3">
                 <Info k="Altura" v={p.height_cm && `${p.height_cm} cm`} />
                 <Info k="Peso" v={p.weight_kg && `${p.weight_kg} kg`} />
-                <Info k="IMC" v={b && `${b.toFixed(1)} · ${bmiClass(b)}`} />
+                <Info k="IMC" v={b && `${dec(b, 1)} · ${bmiClass(b)}`} />
                 <Info k="Cintura" v={p.waist_cm && `${p.waist_cm} cm`} />
                 <Info k="Quadril" v={p.hip_cm && `${p.hip_cm} cm`} />
                 <Info k="Braço" v={p.arm_cm && `${p.arm_cm} cm`} />

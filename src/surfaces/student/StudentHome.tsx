@@ -9,6 +9,7 @@ import { bmi } from '../../../supabase/functions/_shared/engine/nutrition.ts'
 import { PatientAvatar } from '../../ui/Avatar'
 import { Badge, Button, Card, CardHeader, Empty, ErrorNote, FictionNotice, Input, Loading, MonthRail, Notice, PageHeader, useToast } from '../../ui'
 import { WeightAdherenceChart } from '../shared/SimViews'
+import { dec } from '../../lib/format'
 
 export default function StudentHome() {
   const { profile, refresh } = useAuth()
@@ -70,8 +71,8 @@ export default function StudentHome() {
           </div>
           <div className="grid grid-cols-3 gap-4 text-center sm:text-right">
             <div><p className="text-[0.74rem] text-plum-200">Mês</p><p className="font-display text-2xl font-semibold tabular">{month}<span className="text-base text-plum-200">/{klass.total_months}</span></p></div>
-            <div><p className="text-[0.74rem] text-plum-200">Peso</p><p className="font-display text-2xl font-semibold tabular">{weight?.toFixed(1)}</p></div>
-            <div><p className="text-[0.74rem] text-plum-200">IMC</p><p className="font-display text-2xl font-semibold tabular">{bmi(weight, p.height_cm)?.toFixed(1) ?? '—'}</p></div>
+            <div><p className="text-[0.74rem] text-plum-200">Peso</p><p className="font-display text-2xl font-semibold tabular">{dec(weight, 1)}</p></div>
+            <div><p className="text-[0.74rem] text-plum-200">IMC</p><p className="font-display text-2xl font-semibold tabular">{dec(bmi(weight, p.height_cm), 1)}</p></div>
           </div>
         </div>
         <div className="px-5 py-5 sm:px-6"><MonthRail current={month} total={klass.total_months} labMonths={klass.lab_months} finished={sim.status === 'finished'} /></div>

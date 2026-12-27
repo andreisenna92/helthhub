@@ -11,6 +11,7 @@ import { brand } from '../../config/brand'
 import { LogoMark } from '../../ui/Logo'
 import { Button, Card, Empty, ErrorNote, Loading } from '../../ui'
 import { LabsTable, WeightAdherenceChart, strategyLabel } from './SimViews'
+import { dec } from '../../lib/format'
 
 export default function ReportPage() {
   const { simId } = useParams()
@@ -61,7 +62,7 @@ export default function ReportPage() {
         <Section title="Situação inicial">
           <div className="grid gap-x-8 gap-y-1 text-[0.9rem] sm:grid-cols-2">
             <p>{p.age} anos · {p.occupation ?? '—'} · atividade {ACTIVITY_LABEL[p.activity_level].toLowerCase()}</p>
-            <p>{p.height_cm} cm · {p.weight_kg} kg · IMC {bmi(iw, p.height_cm)?.toFixed(1) ?? '—'}</p>
+            <p>{p.height_cm} cm · {p.weight_kg} kg · IMC {dec(bmi(iw, p.height_cm), 1)}</p>
             <p className="sm:col-span-2">Objetivo: {p.primary_goal ?? '—'}</p>
             <p className="sm:col-span-2">Condições: {data.conditions.map((c) => `${c.custom_name || c.condition_catalog?.name} (${SEVERITY_LABEL[c.severity].toLowerCase()})`).join(', ') || 'nenhuma'}</p>
           </div>
@@ -69,7 +70,7 @@ export default function ReportPage() {
 
         <Section title="Resultado">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[['Peso final', last ? `${Number(last.weight_kg).toFixed(1)} kg` : '—'], ['Variação', last && iw != null ? `${(Number(last.weight_kg) - iw > 0 ? '+' : '')}${(Number(last.weight_kg) - iw).toFixed(1)} kg` : '—'], ['Adesão média', avgAdh != null ? `${avgAdh}%` : '—'], ['Versões do plano', String(plans.length)]].map(([k, v]) => (
+            {[['Peso final', last ? `${dec(Number(last.weight_kg), 1)} kg` : '—'], ['Variação', last && iw != null ? `${(Number(last.weight_kg) - iw > 0 ? '+' : '')}${dec(Number(last.weight_kg) - iw, 1)} kg` : '—'], ['Adesão média', avgAdh != null ? `${avgAdh}%` : '—'], ['Versões do plano', String(plans.length)]].map(([k, v]) => (
               <div key={k} className="rounded-md border border-line px-3 py-2.5"><p className="text-[0.74rem] text-ink-soft">{k}</p><p className="font-display text-lg font-semibold tabular">{v}</p></div>
             ))}
           </div>
@@ -86,7 +87,7 @@ export default function ReportPage() {
                 const v = plans.find((x) => x.id === c.plan_version_id)
                 return (
                   <li key={c.id} className="break-inside-avoid rounded-md border border-line p-3">
-                    <p className="font-semibold">Consulta do mês {c.month}{v ? ` · plano v${v.version} (${Math.round(Number(v.totals.kcal ?? 0))} kcal)` : ''}{e ? ` → mês ${e.month}: adesão ${e.adherence_pct}%, ${Number(e.weight_kg).toFixed(1)} kg` : ''}</p>
+                    <p className="font-semibold">Consulta do mês {c.month}{v ? ` · plano v${v.version} (${Math.round(Number(v.totals.kcal ?? 0))} kcal)` : ''}{e ? ` → mês ${e.month}: adesão ${e.adherence_pct}%, ${dec(Number(e.weight_kg), 1)} kg` : ''}</p>
                     {c.assessment && <p className="mt-1"><span className="text-ink-soft">Avaliação:</span> {c.assessment}</p>}
                     {c.strategies.length > 0 && <p className="mt-1"><span className="text-ink-soft">Estratégias:</span> {c.strategies.map(strategyLabel).join('; ')}</p>}
                     {c.referral && <p className="mt-1"><span className="text-ink-soft">Encaminhamento:</span> {c.referral_to}</p>}
