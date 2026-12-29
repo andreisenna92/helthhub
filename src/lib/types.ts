@@ -33,14 +33,14 @@ export type CaseRow = {
   anamnesis: Anamnesis; primary_goal: string | null; secondary_goals: string[]; indicators: string[]
   created_at: string; updated_at: string
 }
-export type CaseCondition = { id?: string; case_id?: string; condition_code: string; custom_name: string | null; severity: 'mild' | 'moderate' | 'severe'; since: string | null; symptoms: string | null; notes: string | null }
+export type CaseCondition = { id?: string; case_id?: string; condition_code: string; custom_name: string | null; severity: 'mild' | 'moderate' | 'severe'; since: string | null; symptoms: string | null; notes: string | null; detail?: string | null }
 export type CaseLab = { id?: string; case_id?: string; analyte: string; value: number; unit: string; ref_low: number | null; ref_high: number | null; ref_text: string | null; collected_label: string }
 export type CaseScript = {
   case_id?: string; adherence_profile: 'high' | 'moderate' | 'low'; barriers: string[]
   habitual_intake_factor: number; response_factor: number; variability: number; events: ScriptEvent[]
   success_criteria: string | null; intervention_criteria: string | null; attention_points: string | null; teacher_notes: string | null
 }
-export type CatalogCondition = { code: string; category: string; name: string; sort: number }
+export type CatalogCondition = { code: string; category: string; name: string; sort: number; detail_label?: string | null; detail_options?: string[] | null }
 
 export type Simulation = { id: string; assignment_id: string; current_month: number; status: 'active' | 'paused' | 'finished'; started_at: string; finished_at: string | null }
 export type Assignment = { id: string; class_id: string; case_id: string; student_id: string; status: string; created_at: string }

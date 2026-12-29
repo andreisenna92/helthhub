@@ -16,6 +16,7 @@ const plans = [{ ...d.meal_plan_versions[0], totals: { kcal: 498, protein_g: 62 
 const consultations = [0, 1, 2, 3, 4].map((m) => ({ id: `c${m}`, simulation_id: sim.id, month: m, status: 'submitted', assessment: 'Paciente com DM2 e excesso de peso; adesão baixa ao plano.', problems: null, goals: null, strategies: m >= 3 ? ['budget', 'meal_routine', 'motivational'] : ['meal_routine'], referral: false, referral_to: null, incident_notes: null, justification: 'Ajustes conforme relato e barreiras observadas no mês.', plan_version_id: m >= 3 ? 'pv2' : plans[0].id, submitted_at: null }))
 const T = {
   ...d,
+  condition_catalog: JSON.parse(readFileSync('/home/claude/catalog.json', 'utf8')),
   simulations: [sim], monthly_evolutions: evolutions, meal_plan_versions: plans, consultations,
   class_members: [{ class_id: klass.id, user_id: TEACHER, role: 'teacher', classes: klass }, { class_id: klass.id, user_id: STUDENT, role: 'student', classes: klass }],
   institution_members: [{ institution_id: klass.institution_id, user_id: TEACHER, role: 'admin', institutions: d.institutions[0], profiles: { full_name: 'Prof E2E' } }],
@@ -103,6 +104,19 @@ for (const [vp, opts] of [['desk', { viewport: { width: 1360, height: 900 } }], 
   await page.getByRole('button', { name: 'Exames fora da referência' }).click()
   await page.waitForTimeout(900)
   await page.screenshot({ path: `${outDir}/eva-conversa-${vp}.png` })
+  await ctx.close()
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } })
+  const page = await ctx.newPage()
+  await session(page, TEACHER, 'e2e.prof@example.com')
+  await page.goto('http://localhost:4173/app/pacientes'); await page.waitForTimeout(1500)
+  await page.getByRole('button', { name: 'Gerar aleatórios' }).first().click(); await page.waitForTimeout(600)
+  await page.screenshot({ path: `${outDir}/professor-gerar-aleatorios.png` })
+  await page.goto('http://localhost:4173/app/pacientes/novo'); await page.waitForTimeout(1200)
+  await page.getByRole('button', { name: /Condições/ }).click(); await page.waitForTimeout(300)
+  await page.getByRole('button', { name: 'Sistema de infusão contínua de insulina (bomba)' }).click(); await page.waitForTimeout(300)
+  await page.screenshot({ path: `${outDir}/professor-condicoes.png`, fullPage: true })
   await ctx.close()
 }
 {

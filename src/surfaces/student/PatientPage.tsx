@@ -80,7 +80,7 @@ export default function PatientPage() {
               {data.conditions.map((c) => (
                 <Card key={c.condition_code} className="p-5">
                   <div className="flex items-center justify-between gap-2"><h3 className="font-display font-semibold">{c.custom_name || c.condition_catalog?.name}</h3><Badge tone={c.severity === 'severe' ? 'rose' : c.severity === 'moderate' ? 'amber' : 'sky'}>{SEVERITY_LABEL[c.severity]}</Badge></div>
-                  <dl className="mt-1 divide-y divide-line">{c.since && <Info k="Desde" v={c.since} />}{c.symptoms && <Info k="Sintomas" v={c.symptoms} />}{c.notes && <Info k="Observações" v={c.notes} />}</dl>
+                  <dl className="mt-1 divide-y divide-line">{c.detail && <Info k="Detalhe" v={c.detail} />}{c.since && <Info k="Desde" v={c.since} />}{c.symptoms && <Info k="Sintomas" v={c.symptoms} />}{c.notes && <Info k="Observações" v={c.notes} />}</dl>
                 </Card>
               ))}
             </div>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Copy, Pencil, Plus, Search, Trash2, UserRoundPlus } from 'lucide-react'
+import { Copy, Dices, Pencil, Plus, Search, Trash2, UserRoundPlus } from 'lucide-react'
+import { RandomCasesDialog } from './RandomCasesDialog'
 import { sb } from '../../lib/supabase'
 import { errMsg, must, useLoad } from '../../lib/hooks'
 import { DIFFICULTY_LABEL, type CaseRow } from '../../lib/types'
@@ -17,6 +18,7 @@ export default function CaseGallery() {
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')
   const [diff, setDiff] = useState('')
+  const [randomOpen, setRandomOpen] = useState(false)
   const { data, error, loading, reload } = useLoad(async () =>
     must(await sb().from('cases').select('*, case_conditions(condition_code, custom_name, condition_catalog(name)), assignments(status)').order('updated_at', { ascending: false })) as Row[], [])
 
@@ -44,7 +46,11 @@ export default function CaseGallery() {
   return (
     <>
       <PageHeader title="Pacientes fictícios" subtitle="Casos criados pela sua instituição. Só os marcados como “Pronto” entram na distribuição automática."
-        actions={<Link to="/app/pacientes/novo"><Button icon={<Plus className="size-4" />}>Novo paciente</Button></Link>} />
+        actions={<>
+          <Button variant="secondary" icon={<Dices className="size-4" />} onClick={() => setRandomOpen(true)}>Gerar aleatórios</Button>
+          <Link to="/app/pacientes/novo"><Button icon={<Plus className="size-4" />}>Novo paciente</Button></Link>
+        </>} />
+      <RandomCasesDialog open={randomOpen} onClose={() => setRandomOpen(false)} onDone={() => { setRandomOpen(false); reload() }} />
       <div className="mb-5 flex flex-wrap gap-2">
         <div className="relative min-w-56 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-faint" />
@@ -58,7 +64,7 @@ export default function CaseGallery() {
         </Select>
       </div>
       {loading ? <Loading /> : error ? <ErrorNote error={error} onRetry={reload} /> : !data!.length ? (
-        <Card><Empty icon={<UserRoundPlus className="size-5" />} title="Nenhum paciente criado" action={<Link to="/app/pacientes/novo"><Button>Criar o primeiro paciente</Button></Link>}>Monte um caso em 7 etapas: identificação, avaliação corporal, condições, anamnese, exames, comportamento e critérios.</Empty></Card>
+        <Card><Empty icon={<UserRoundPlus className="size-5" />} title="Nenhum paciente criado" action={<div className="flex flex-wrap justify-center gap-2"><Link to="/app/pacientes/novo"><Button>Criar o primeiro paciente</Button></Link><Button variant="secondary" icon={<Dices className="size-4" />} onClick={() => setRandomOpen(true)}>Gerar aleatórios</Button></div>}>Monte um caso em 7 etapas: identificação, avaliação corporal, condições, anamnese, exames, comportamento e critérios.</Empty></Card>
       ) : !list.length ? <p className="py-10 text-center text-ink-soft">Nenhum paciente com esses filtros.</p> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((c) => {

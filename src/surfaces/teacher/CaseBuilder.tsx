@@ -420,13 +420,20 @@ function AvatarEditor({ c, up }: { c: Draft; up: <K extends keyof Draft>(k: K, v
 }
 
 function ConditionsStep({ catalog, conds, setConds }: { catalog: CatalogCondition[]; conds: CaseCondition[]; setConds: (v: CaseCondition[]) => void }) {
-  const groups = useMemo(() => catalog.reduce<Record<string, CatalogCondition[]>>((g, x) => { (g[x.category] ||= []).push(x); return g }, {}), [catalog])
+  const [q, setQ] = useState('')
+  const groups = useMemo(() => {
+    const n = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    return catalog.filter((x) => !q || n(`${x.name} ${x.category}`).includes(n(q))).reduce<Record<string, CatalogCondition[]>>((g, x) => { (g[x.category] ||= []).push(x); return g }, {})
+  }, [catalog, q])
   const has = (code: string) => conds.some((x) => x.condition_code === code)
-  const toggle = (code: string) => setConds(has(code) ? conds.filter((x) => x.condition_code !== code) : [...conds, { condition_code: code, custom_name: null, severity: 'moderate', since: null, symptoms: null, notes: null }])
+  const toggle = (code: string) => setConds(has(code) ? conds.filter((x) => x.condition_code !== code) : [...conds, { condition_code: code, custom_name: null, severity: 'moderate', since: null, symptoms: null, notes: null, detail: null }])
   const edit = (code: string, patch: Partial<CaseCondition>) => setConds(conds.map((x) => (x.condition_code === code ? { ...x, ...patch } : x)))
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <div className="grid gap-4">
+      <div className="grid content-start gap-4">
+        <Input aria-label="Buscar condição" placeholder={`Buscar entre ${catalog.length} condições (ex.: acamado, câncer, bomba de insulina)`} value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="grid max-h-[62vh] content-start gap-4 overflow-y-auto pr-1">
+        {!Object.keys(groups).length && <p className="text-sm text-ink-soft">Nenhuma condição encontrada. Use “Outra condição (descrever)”.</p>}
         {Object.entries(groups).map(([cat, items]) => (
           <fieldset key={cat}>
             <legend className="mb-1.5 text-[0.82rem] font-semibold text-ink-soft">{cat}</legend>
@@ -440,16 +447,24 @@ function ConditionsStep({ catalog, conds, setConds }: { catalog: CatalogConditio
             </div>
           </fieldset>
         ))}
+        </div>
       </div>
       <div className="grid content-start gap-3">
         <p className="text-[0.84rem] font-medium">Selecionadas ({conds.length})</p>
         {!conds.length && <p className="text-sm text-ink-soft">Nenhuma condição. Pacientes sem diagnóstico também são válidos (ex.: objetivo de reeducação alimentar).</p>}
         {conds.map((x) => {
-          const name = catalog.find((k) => k.code === x.condition_code)?.name
+          const cat = catalog.find((k) => k.code === x.condition_code)
+          const name = cat?.name
           return (
             <div key={x.condition_code} className="rounded-md border border-line p-3">
               <div className="flex items-center justify-between gap-2"><p className="font-medium">{name}</p><button aria-label={`Remover ${name}`} onClick={() => toggle(x.condition_code)} className="text-ink-faint hover:text-rose-600"><X className="size-4" /></button></div>
               {x.condition_code === 'other' && <Input className="mt-2" aria-label="Nome da condição" placeholder="Descreva a condição" value={x.custom_name ?? ''} onChange={(e) => edit(x.condition_code, { custom_name: e.target.value })} />}
+              {cat?.detail_options?.length ? (
+                <Select className="mt-2" aria-label={cat.detail_label ?? 'Detalhe'} value={x.detail ?? ''} onChange={(e) => edit(x.condition_code, { detail: e.target.value || null })}>
+                  <option value="">{cat.detail_label ?? 'Detalhe'}: não informado</option>
+                  {cat.detail_options.map((o) => <option key={o} value={o}>{cat.detail_label}: {o}</option>)}
+                </Select>
+              ) : null}
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <Select aria-label="Gravidade" value={x.severity} onChange={(e) => edit(x.condition_code, { severity: e.target.value as CaseCondition['severity'] })}>{Object.entries(SEVERITY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
                 <Input aria-label="Desde quando" placeholder="Desde (ex.: 2021)" value={x.since ?? ''} onChange={(e) => edit(x.condition_code, { since: e.target.value || null })} />
